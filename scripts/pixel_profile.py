@@ -68,12 +68,12 @@ def legend(c, W, y):
 def hero(th, d):
     c = T[th]
     lv = c["lv"]
-    W, H = 900, 336
+    W, H = 900, 390
     P, CS, X0, Y0 = 13.6, 10.6, 20, 52
-    LC, ROWS = 38, 18
+    LC, ROWS = 44, 22
     photo = json.load(open(os.path.join(A, "photo.json")))
     name = set()
-    for word, r0, c0 in (("pavel", 1, 4), ("ivanov", 10, 1)):
+    for word, r0, c0 in (("pavel", 3, 7), ("ivanov", 12, 4)):
         for k, ch in enumerate(word):
             for ry, row in enumerate(F[ch]):
                 for rx, px in enumerate(row):
@@ -82,19 +82,20 @@ def hero(th, d):
     rnd = random.Random(4)
     b = [t(20, 32, "pavel ivanov", 16, c["fg"], w=600), t(128, 32, "· " + ABOUT, 14, c["mu"])]
     D = 12.0
-    pc0 = (LC - 18) // 2
+    PN = len(photo)
+    pc0 = (LC - PN) // 2
     for col in range(LC):
         for row in range(ROWS):
             x, y = X0 + col * P, Y0 + row * P
             a = lv[4] if (col, row) in name else (lv[1] if rnd.random() < .07 else lv[0])
-            pcol = photo[row][col - pc0] if 0 <= col - pc0 < 18 else None
+            pcol = photo[row][col - pc0] if 0 <= col - pc0 < PN and row < PN else None
             bcol = pcol or lv[0]
             t1 = .42 + col * .0035 + row * .001
             t2 = .92 + col * .0015
             b.append(rect(x, y, a, CS, f'<animate attributeName="fill" values="{a};{bcol};{a}" keyTimes="0;{t1:.4f};{t2:.4f}" '
                                        f'dur="{D}s" calcMode="discrete" repeatCount="indefinite"/>'))
     # snake field: the last year of real contributions, one column = 18 days
-    SC0, SC = LC + 2, 24
+    SC0, SC = LC + 2, 17
     days = [v for w in (d["weeks"] if d else []) for v in w][-SC * ROWS:]
     if not days:
         r2 = random.Random(9)
