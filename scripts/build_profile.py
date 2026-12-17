@@ -473,9 +473,9 @@ def readme():
                     (("telegram", "https://t.me/pasteteee"), ("email", "mailto:pavel.meiruz@gmail.com"),
                      ("discord", "https://discord.gg/pasteteeee"), ("instagram", "https://instagram.com/pavel.meiruz")))
     rows = []
-    for i in range(0, len(pp.REPOS), 2):
-        rows.append("&nbsp;".join(f'<a href="{r["url"]}">{pic("repo-" + r["slug"], r["name"] + ": " + r["desc"], "49%")}</a>'
-                                  for r in pp.REPOS[i:i + 2]))
+    for i in range(0, len(pp.REPOS), 3):
+        rows.append("&nbsp;".join(f'<a href="{r["url"]}">{pic("repo-" + r["slug"], r["name"] + ": " + r["desc"], "32.6%")}</a>'
+                                  for r in pp.REPOS[i:i + 3]))
     md = f"""{pic("board", "pavel ivanov: name in contribution squares that turns into a pixel photo, github numbers, stack, and a snake eating a year of commits. " + pp.ABOUT, "100%")}
 
 {chr(10).join(rows)}

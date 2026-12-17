@@ -28,9 +28,9 @@ F = {  # 5x9 capitals for the pixel name
     "O": [".###.", "#...#", "#...#", "#...#", "#...#", "#...#", "#...#", "#...#", ".###."],
 }
 ABOUT = "i build ai web apps, 3d tools and things that make music"
-BIO = ["I write code that makes things: crochet toys out of JSON,",
-       "YouTube videos out of nine AI agents, and electronic tracks",
-       "with visuals that move to the beat. Web, 3D and sound."]
+ROLE = "full-stack · ai · 3d · games · audio"
+BIO = ["I build whole products end to end: AI agent pipelines, Next.js apps,",
+       "Unity and Godot games with their own multiplayer servers, C++ audio tools."]
 
 
 def t(x, y, s, size=14, fill="#000", fam=S, w=400, anchor="start"):
@@ -96,26 +96,25 @@ def backdrop(col, row, LC, ROWS, lv):
 
 
 def title_name(c, x, y, D):
-    """'pavel ivanov' typed in, with a shimmer running through it and a blinking cursor."""
-    txt, size = "Pavel Ivanov", 30
-    cw = size * .6
-    n = len(txt)
+    """'Pavel Ivanov' in clean bold type: letters fade in one by one, then a row of
+    contribution squares lights up underneath like a loading bar."""
+    txt, size = "Pavel Ivanov", 32
     lv = c["lv"]
-    g = (f'<defs><linearGradient id="nm" gradientUnits="userSpaceOnUse" x1="{x}" y1="0" x2="{x + n * cw}" y2="0" spreadMethod="repeat">'
-         f'<stop offset="0" stop-color="{lv[4]}"/><stop offset=".45" stop-color="{c["fg"]}"/><stop offset=".55" stop-color="{c["snake"]}"/>'
-         f'<stop offset="1" stop-color="{lv[4]}"/>'
-         f'<animateTransform attributeName="gradientTransform" type="translate" from="0 0" to="{n * cw:.0f} 0" dur="4s" repeatCount="indefinite"/>'
-         f'</linearGradient><clipPath id="nmc"><rect x="{x - 2}" y="{y - size}" height="{size + 10}" width="0">'
-         f'<animate attributeName="width" values="{";".join(str(round(k * cw + 2)) for k in range(n + 1))};{round(n * cw + 2)};0" '
-         f'keyTimes="{";".join(f"{.012 * k:.3f}" for k in range(n + 1))};.96;1" dur="{D}s" calcMode="discrete" repeatCount="indefinite"/>'
-         f'</rect></clipPath></defs>')
-    tx = (f'<text x="{x}" y="{y}" font-family="{M}" font-size="{size}" font-weight="700" fill="url(#nm)" clip-path="url(#nmc)" '
-          f'letter-spacing="0">{txt}</text>')
-    cur = (f'<rect x="{x}" y="{y - size + 6}" width="3" height="{size - 2}" fill="{c["snake"]}">'
-           f'<animate attributeName="x" values="{";".join(f"{x + k * cw + 2:.1f}" for k in range(n + 1))}" '
-           f'keyTimes="{";".join(f"{.012 * k:.3f}" for k in range(n + 1))}" dur="{D}s" calcMode="discrete" repeatCount="indefinite"/>'
-           f'<animate attributeName="opacity" values="1;0" dur="1s" calcMode="discrete" repeatCount="indefinite"/></rect>')
-    return g + tx + cur
+    sp = []
+    for k, ch in enumerate(txt):
+        t0 = .02 + k * .012
+        sp.append(f'<tspan opacity="0">{esc(ch) if ch != " " else "&#160;"}'
+                  f'<animate attributeName="opacity" values="0;1;1;0" keyTimes="0;{t0:.3f};.97;1" dur="{D}s" '
+                  f'calcMode="linear" repeatCount="indefinite"/></tspan>')
+    out = [f'<text x="{x}" y="{y}" font-family="{S}" font-size="{size}" font-weight="700" fill="{c["fg"]}" '
+           f'letter-spacing="-.5">{"".join(sp)}</text>']
+    # underline of 24 squares
+    for i in range(24):
+        t0 = .2 + i * .01
+        lvl = (lv[4], lv[3], lv[2], lv[3])[i % 4] if i < 20 else lv[1]
+        out.append(rect(x + i * 9, y + 12, lv[0], 7, f'<animate attributeName="fill" values="{lv[0]};{lvl};{lvl};{lv[0]}" '
+                                                     f'keyTimes="0;{t0:.3f};.97;1" dur="{D}s" calcMode="discrete" repeatCount="indefinite"/>'))
+    return "".join(out)
 
 
 def snake_game(lvls, SC, SR):
@@ -199,8 +198,9 @@ def board(th, d):
     RX, RW = 396, 480
     b += shimmer
     b.append(title_name(c, RX, 54, D))
+    b.append(t(RX + 228, 72, esc(ROLE), 12, c["mu"], M))
     for i, ln in enumerate(BIO):
-        b.append(t(RX, 82 + i * 19, esc(ln), 13.5, c["mu"]))
+        b.append(t(RX, 102 + i * 19, esc(ln), 13.5, c["fg"] if i == 0 else c["mu"]))
     dash = "—"
     nums = [(f'{d["contrib"]:,}' if d else dash, "commits, last year"), (str(d["repos"]) if d else dash, "public repos"),
             (f'{d["best"]}d' if d else dash, "longest streak"), (str(d["prs"]) if d else dash, "pull requests")]
@@ -298,28 +298,139 @@ def board(th, d):
 
 
 # ======================================================================= repo cards
-ICONS = {
-    "amikit": ["..####..", ".#....#.", "#.####.#", "#......#", "#.####.#", "#......#", ".#.##.#.", "..####.."],
-    "video": ["........", "######..", "#....###", "#....#.#", "#....#.#", "#....###", "######..", "........"],
-    "synth": ["......#.", "..#...#.", "..#.#.#.", "#.#.#.#.", "#.#.#.##", "#.#.####", "########", "........"],
-    "nexora": ["#.....#.", ".#...#..", "..#.#...", "...#....", "..#.#...", ".#...#..", "#.....##", "......##"],
-    "voice": ["........", "...#....", "..#.#..#", "#.#.#.#.", ".#...#.#", ".#...#..", "........", "........"],
-    "kvarta": [".#.#....", "#.#.....", "........", "######..", "#....###", "#....#.#", "#....##.", ".####..."],
-}
 REPOS = [
-    dict(slug="amikit", name="amikit", url="https://github.com/pasteteee/amikit", lang=("Python", "#3572A5"), icon="amikit",
-         desc="describe a crochet toy as json and get a 3d model, renders and a written pattern."),
+    dict(slug="amikit", name="amikit", url="https://github.com/pasteteee/amikit", lang=("Python", "#3572A5"), scene="toy",
+         desc="Describe a crochet toy in JSON and get a 3D model, renders and a stitch-by-stitch pattern ready to crochet."),
     dict(slug="video-engine", name="video-engine", url="https://github.com/pasteteee/video-engine", lang=("Python", "#3572A5"),
-         icon="video", desc="nine ai agents take a youtube video from topic research to upload."),
-    dict(slug="synthviz", name="synthviz", url="https://github.com/pasteteee/synthviz", lang=("Python", "#3572A5"), icon="synth",
-         desc="writes electronic tracks and renders videos that move to the music."),
-    dict(slug="nexora", name="nexora", url="https://github.com/pasteteee/nexora", lang=("TypeScript", "#3178c6"), icon="nexora",
-         desc="notebooks as a knowledge base, with an ai helper that cites its sources."),
-    dict(slug="voicelab", name="VoiceLab", url="https://github.com/pasteteee/VoiceLab", lang=("C++", "#f34b7d"), icon="voice",
-         desc="a windows app that analyses your voice, powered by praat."),
-    dict(slug="kvarta", name="kvarta", url="https://github.com/pasteteee/coffee-site", lang=("TypeScript", "#3178c6"), icon="kvarta",
-         desc="landing page for a coffee roastery, 97 on lighthouse mobile."),
+         scene="video", desc="Nine AI agents take a YouTube video from topic research to script, voice, edit and upload."),
+    dict(slug="synthviz", name="synthviz", url="https://github.com/pasteteee/synthviz", lang=("Python", "#3572A5"), scene="eq",
+         desc="Writes electronic tracks in code and renders music videos where every visual moves to the beat."),
+    dict(slug="wheels", name="wheels", url="https://github.com/pasteteee/wheels", lang=("C#", "#178600"), scene="race",
+         desc="Online racing in Godot on my own WebSocket server, with race rooms, boosts and live voice chat."),
+    dict(slug="nexora", name="nexora", url="https://github.com/pasteteee/nexora", lang=("TypeScript", "#3178c6"), scene="graph",
+         desc="Turns notebooks into a knowledge base with an AI helper that answers and links to its sources."),
+    dict(slug="carsimulator", name="CarSimulator", url="https://github.com/pasteteee/CarSimulator", lang=("C#", "#178600"),
+         scene="wheel", desc="A VR driving simulator in Unity: sit in the car, open the doors, honk and steer with your hands."),
+    dict(slug="voicelab", name="VoiceLab", url="https://github.com/pasteteee/VoiceLab", lang=("C++", "#f34b7d"), scene="wave",
+         desc="A Windows app that puts Praat's lab-grade voice analysis behind a few clicks instead of scripts."),
+    dict(slug="nika", name="nika", url="https://github.com/pasteteee/nika", lang=("C++", "#f34b7d"), scene="chat",
+         fork="ostis-apps/nika",
+         desc="An assistant that reasons over its own semantic knowledge graph, built on OSTIS technology."),
+    dict(slug="kvarta", name="kvarta", url="https://github.com/pasteteee/coffee-site", lang=("TypeScript", "#3178c6"), scene="cup",
+         desc="A landing page for a coffee roastery that scores 97 on Lighthouse mobile."),
 ]
+
+GW, GH, NF = 20, 8, 16  # scene grid and frames
+
+
+def _line(x0, y0, x1, y1):
+    pts, n = [], max(abs(x1 - x0), abs(y1 - y0)) or 1
+    for i in range(n + 1):
+        pts.append((round(x0 + (x1 - x0) * i / n), round(y0 + (y1 - y0) * i / n)))
+    return pts
+
+
+def scene(kind, f):
+    """cells lit at frame f: {(x, y): level 1..4}"""
+    import math
+    on = {}
+    if kind == "toy":  # a round toy grows round by round, then ears and eyes
+        r = min(f, 9) * .42
+        for x in range(GW):
+            for y in range(GH):
+                d = ((x - 9.5) ** 2 + ((y - 4) * 1.25) ** 2) ** .5
+                if d <= r:
+                    on[(x, y)] = 2 if int(d) % 2 else 3
+        if f >= 10:
+            for p in ((6, 0), (13, 0), (6, 1), (13, 1)):
+                on[p] = 4
+        if f >= 11:
+            on[(8, 3)] = on[(11, 3)] = 4 if f % 4 else 1
+    elif kind == "video":  # a screen with a play button and a progress bar
+        for x in range(5, 15):
+            on[(x, 0)] = on[(x, 6)] = 1
+        for y in range(7):
+            on[(5, y)] = on[(14, y)] = 1
+        for y, w in ((2, 1), (3, 2), (4, 1)):
+            for x in range(9, 9 + w):
+                on[(x, y)] = 4
+        on[(9, 3)] = 4
+        for x in range(5, 15):
+            on[(x, 7)] = 3 if x - 5 < f * 10 // NF + 1 else 1
+    elif kind == "eq":
+        for x in range(1, GW - 1):
+            h = 1 + int(3.5 * (1 + math.sin(f * .8 + x * .9) * math.cos(x * .35 - f * .3)))
+            for k in range(min(h, GH)):
+                on[(x, GH - 1 - k)] = 4 if k == h - 1 else (3 if k > 2 else 2)
+    elif kind == "race":  # road with dashes and two cars
+        for x in range(GW):
+            on[(x, 1)] = on[(x, 6)] = 1
+            if (x + f) % 4 < 2:
+                on[(x, 4)] = 2 if False else on.get((x, 4), 0)
+            if (x - f * 2) % 5 < 2:
+                on[(x, 3)] = 1
+        for (cx, cy, lvl) in (((f * 2) % (GW + 4) - 3, 2, 4), ((f * 3 + 8) % (GW + 4) - 3, 4, 3)):
+            for dx in range(3):
+                if 0 <= cx + dx < GW:
+                    on[(cx + dx, cy)] = lvl
+                    on[(cx + dx, cy + 1)] = lvl
+        on = {k: v for k, v in on.items() if v}
+    elif kind == "graph":  # nodes link up one edge at a time
+        nodes = [(2, 1), (8, 0), (15, 2), (5, 5), (11, 4), (17, 6), (1, 7)]
+        edges = [(0, 1), (1, 2), (0, 3), (3, 4), (1, 4), (4, 2), (4, 5), (3, 6)]
+        for i, (a, b2) in enumerate(edges[:min(f // 2 + 1, len(edges))]):
+            for p in _line(*nodes[a], *nodes[b2]):
+                on[p] = 3 if i == f // 2 else 2
+        for p in nodes:
+            on[p] = 4
+    elif kind == "wheel":  # a steering wheel turning left and right
+        ang = math.sin(f / NF * 2 * math.pi) * .9
+        for x in range(GW):
+            for y in range(GH):
+                d = ((x - 9.5) ** 2 + ((y - 3.5) * 1.3) ** 2) ** .5
+                if 3.6 <= d <= 4.6:
+                    on[(x, y)] = 3
+        for k in range(-4, 5):
+            on[(round(9.5 + math.cos(ang) * k), round(3.5 + math.sin(ang) * k / 1.3))] = 4
+        on[(9, 3)] = on[(10, 3)] = on[(9, 4)] = on[(10, 4)] = 2
+    elif kind == "wave":
+        for x in range(GW):
+            env = math.sin(math.pi * x / (GW - 1))
+            h = abs(math.sin(x * .9 + f * .7)) * env * 3.6
+            for k in range(-int(h), int(h) + 1):
+                if 0 <= 3 + k < GH:
+                    on[(x, 3 + k)] = 4 if abs(k) == int(h) else 2
+    elif kind == "chat":  # a question bubble, typing dots, an answer
+        for x in range(1, 9):
+            on[(x, 0)] = on[(x, 2)] = 2
+        on[(1, 1)] = on[(8, 1)] = 2
+        on[(2, 3)] = 2
+        if f < 8:
+            for i in range(3):
+                on[(12 + i * 2, 5)] = 4 if (f % 3) == i else 1
+        else:
+            for x in range(10, 19):
+                on[(x, 4)] = on[(x, 6)] = 3
+                if x < 10 + (f - 7) * 2:
+                    on[(x, 5)] = 4
+            on[(10, 5)] = on[(18, 5)] = 3
+            on[(17, 7)] = 3
+    elif kind == "cup":
+        for x in range(6, 13):
+            on[(x, 7)] = 3
+        for y in range(4, 7):
+            on[(6, y)] = on[(12, y)] = 3
+        for x in range(7, 12):
+            on[(x, 4)] = 2
+            on[(x, 5)] = on[(x, 6)] = 4
+        on[(13, 5)] = on[(14, 5)] = on[(14, 4)] = on[(13, 4)] = 2
+        on[(13, 4)] = 0
+        for i, sx in enumerate((8, 10)):
+            yy = 3 - ((f + i * 2) % 4)
+            if yy >= 0:
+                on[(sx + (yy % 2), yy)] = 1 + (yy % 2)
+        on = {k: v for k, v in on.items() if v}
+    return on
 
 
 def wrap(s, n):
@@ -336,24 +447,30 @@ def wrap(s, n):
 def card(th, r, idx):
     c = T[th]
     lv = c["lv"]
-    W, H = 440, 124
-    b = [f'<path d="M18 18 h10 a2 2 0 0 1 2 2 v12 h-10 a2 2 0 0 0 -2 2z M18 34 v-14" fill="none" stroke="{c["mu"]}" stroke-width="1.4"/>',
-         t(38, 31, esc(r["name"]), 14, c["link"], w=600)]
-    for i, ln in enumerate(wrap(r["desc"], 44)):
-        b.append(t(18, 56 + i * 18, esc(ln), 12, c["mu"]))
-    b.append(f'<circle cx="24" cy="{H - 20}" r="6" fill="{r["lang"][1]}"/>' + t(36, H - 16, r["lang"][0], 12, c["mu"]))
-    grid = ICONS[r["icon"]]
-    P, x0, y0, D = 10, W - 18 - 80, 22, 6
-    on = [(cx, cy) for cy in range(8) for cx in range(8) if grid[cy][cx] == "#"]
-    for cy in range(8):
-        for cx in range(8):
-            x, y = x0 + cx * P, y0 + cy * P
-            if (cx, cy) in on:
-                t0 = .05 + .55 * on.index((cx, cy)) / len(on)
-                b.append(rect(x, y, lv[0], 8, f'<animate attributeName="fill" values="{lv[0]};{lv[0]};{lv[4]};{lv[3]};{lv[3]};{lv[0]}" '
-                                              f'keyTimes="0;{t0:.3f};{t0 + .03:.3f};{t0 + .08:.3f};0.92;1" dur="{D}s" begin="{idx * .4}s" repeatCount="indefinite"/>'))
+    W, H = 290, 246
+    P, CS, x0, y0 = 13, 10.4, 15 + (260 - GW * 13 + 2.6) / 2, 16
+    frames = [scene(r["scene"], f) for f in range(NF)]
+    D = NF * .25
+    b = [f'<rect x="1" y="1" width="{W - 2}" height="{GH * P + 22}" rx="6" fill="{lv[0]}" opacity=".35"/>']
+    for gy in range(GH):
+        for gx in range(GW):
+            cols = [lv[fr.get((gx, gy), 0)] for fr in frames]
+            x, y = x0 + gx * P, y0 + gy * P
+            if len(set(cols)) == 1:
+                b.append(rect(x, y, cols[0], CS))
             else:
-                b.append(rect(x, y, lv[0], 8))
+                b.append(rect(x, y, cols[0], CS, f'<animate attributeName="fill" values="{";".join(cols + [cols[0]])}" '
+                                                 f'dur="{D}s" begin="{idx * .3:.1f}s" calcMode="discrete" repeatCount="indefinite"/>'))
+    ty = y0 + GH * P + 30
+    b.append(f'<path d="M15 {ty - 12} h9 a1.5 1.5 0 0 1 1.5 1.5 v11 h-9 a1.5 1.5 0 0 0 -1.5 1.5z M15 {ty + 2} v-12.5" fill="none" '
+             f'stroke="{c["mu"]}" stroke-width="1.3"/>')
+    b.append(t(33, ty, esc(r["name"]), 15, c["link"], w=600))
+    for i, ln in enumerate(wrap(r["desc"], 40)[:3]):
+        b.append(t(15, ty + 23 + i * 16.5, esc(ln), 12, c["mu"]))
+    by = H - 16
+    b.append(f'<circle cx="21" cy="{by - 4}" r="5.5" fill="{r["lang"][1]}"/>' + t(32, by, r["lang"][0], 11.5, c["mu"]))
+    if r.get("fork"):
+        b.append(t(W - 15, by, "fork of " + r["fork"], 11.5, c["mu"], anchor="end"))
     return svg(W, H, "".join(b), c, f'{r["name"]}: {r["desc"]}')
 
 
