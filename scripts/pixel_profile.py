@@ -1,10 +1,9 @@
 """Profile drawn with GitHub contribution squares.
 
-hero:   the name turns into a pixel photo and back; next to it a yarn snake
-        eats the last year of real contributions.
+board:  one panel. the name turns into a pixel photo and back; next to it who I am,
+        real numbers (refreshed daily by the Action), languages and stack; below,
+        a snake eats the last year of real contributions.
 cards:  pinned-repo style cards with pixel icons that draw themselves.
-stack:  tools in squares.
-stats:  real numbers from the GitHub API (refreshed daily by the Action).
 """
 import json
 import os
@@ -64,72 +63,118 @@ def legend(c, W, y):
     return b + t(lx + 5 * 14 + 2, y + 4, "More", 12, c["mu"])
 
 
-# ======================================================================= hero
-def hero(th, d):
-    c = T[th]
-    lv = c["lv"]
-    W, H = 900, 390
-    P, CS, X0, Y0 = 13.6, 10.6, 20, 52
-    LC, ROWS = 44, 22
-    photo = json.load(open(os.path.join(A, "photo.json")))
-    name = set()
-    for word, r0, c0 in (("pavel", 3, 7), ("ivanov", 12, 4)):
+# ======================================================================= board
+def name_cells(spec):
+    out = set()
+    for word, r0, c0 in spec:
         for k, ch in enumerate(word):
             for ry, row in enumerate(F[ch]):
                 for rx, px in enumerate(row):
                     if px == "#":
-                        name.add((c0 + k * 6 + rx, r0 + ry))
-    rnd = random.Random(4)
-    b = [t(20, 32, "pavel ivanov", 16, c["fg"], w=600), t(128, 32, "· " + ABOUT, 14, c["mu"])]
-    D = 12.0
+                        out.add((c0 + k * 6 + rx, r0 + ry))
+    return out
+
+
+def board(th, d):
+    """One panel: name/photo tile, who I am + numbers + stack, and a year of commits with a snake."""
+    c = T[th]
+    lv = c["lv"]
+    W, H = 900, 486
+    b = []
+    # ---- name / photo tile
+    P, CS, X0, Y0 = 9.6, 7.8, 24, 24
+    LC, ROWS = 36, 28
+    photo = json.load(open(os.path.join(A, "photo.json")))
     PN = len(photo)
     pc0 = (LC - PN) // 2
+    name = name_cells((("pavel", 6, 3), ("ivanov", 16, 0)))
+    rnd = random.Random(4)
+    D = 12.0
     for col in range(LC):
         for row in range(ROWS):
             x, y = X0 + col * P, Y0 + row * P
-            a = lv[4] if (col, row) in name else (lv[1] if rnd.random() < .07 else lv[0])
+            a = lv[4] if (col, row) in name else (lv[1] if rnd.random() < .06 else lv[0])
             pcol = photo[row][col - pc0] if 0 <= col - pc0 < PN and row < PN else None
             bcol = pcol or lv[0]
-            t1 = .42 + col * .0035 + row * .001
-            t2 = .92 + col * .0015
+            if bcol == a:
+                b.append(rect(x, y, a, CS))
+                continue
+            t1 = .40 + col * .004 + row * .001
+            t2 = .90 + col * .0018
             b.append(rect(x, y, a, CS, f'<animate attributeName="fill" values="{a};{bcol};{a}" keyTimes="0;{t1:.4f};{t2:.4f}" '
                                        f'dur="{D}s" calcMode="discrete" repeatCount="indefinite"/>'))
-    # snake field: the last year of real contributions, one column = 18 days
-    SC0, SC = LC + 2, 17
-    days = [v for w in (d["weeks"] if d else []) for v in w][-SC * ROWS:]
+    # ---- right column: who, numbers, languages, stack
+    RX, RW = 396, 480
+    b.append(t(RX, 52, "pavel ivanov", 26, c["fg"], w=600))
+    b.append(t(RX, 78, ABOUT, 14, c["mu"]))
+    dash = "—"
+    nums = [(f'{d["contrib"]:,}' if d else dash, "commits, last year"), (str(d["repos"]) if d else dash, "public repos"),
+            (f'{d["best"]}d' if d else dash, "longest streak"), (str(d["prs"]) if d else dash, "pull requests")]
+    for i, (v, lab) in enumerate(nums):
+        x = RX + i * 122
+        b.append(t(x, 128, v, 22, c["fg"], w=600) + t(x, 148, lab, 12, c["mu"]))
+    langs = d["langs"] if d else []
+    total = sum(s for _, (s, _) in langs) or 1
+    cells, CN = [], 32
+    for n, (s, col) in langs:
+        cells += [col] * round(CN * s / total)
+    cells = (cells + [lv[0]] * CN)[:CN]
+    for i, col in enumerate(cells):
+        b.append(rect(RX + i * 15, 168, col, 11.6))
+    x = RX
+    for n, (s, col) in langs[:5]:
+        lab = f"{n.lower()} {100 * s / total:.0f}%"
+        b.append(rect(x, 189, col, 8) + t(x + 12, 197, esc(lab), 11, c["mu"], M))
+        x += 24 + len(lab) * 6.7
+    if not langs:
+        b.append(t(RX, 197, "languages fill in after the first daily refresh", 11, c["mu"], M))
+    IS = 38
+    gap = (RW - 8 * IS) / 7
+    for i, (label, slug) in enumerate(STACK):
+        x = RX + (i % 8) * (IS + gap)
+        y = 214 + (i // 8) * (IS + 4)
+        b.append(f'<rect x="{x:.1f}" y="{y}" width="{IS}" height="{IS}" rx="7" fill="{lv[0]}">'
+                 f'<animate attributeName="fill" values="{lv[0]};{lv[2]};{lv[0]}" dur="1.2s" begin="{.3 + i * .12:.2f}s"/></rect>'
+                 f'<g transform="translate({x + 10:.1f} {y + 10}) scale(.75)"><path d="{icon_path(slug)}" fill="{c["fg"]}"/></g>')
+    # ---- a year of commits, eaten by a snake
+    b.append(f'<line x1="24" y1="318" x2="{W - 24}" y2="318" stroke="{c["bd"]}"/>')
+    b.append(t(24, 342, "a snake eats my last year of commits", 12, c["mu"]))
+    lx = W - 24 - 5 * 14 - 30
+    b.append(t(lx - 6, 342, "less", 12, c["mu"], anchor="end"))
+    for i in range(5):
+        b.append(rect(lx + i * 14, 332, lv[i]))
+    b.append(t(lx + 5 * 14 + 2, 342, "more", 12, c["mu"]))
+    SP, SCS, SX, SY, SC, SR = 16, 12.6, 24.5, 356, 53, 7
+    days = [v for w in (d["weeks"] if d else []) for v in w][-SC * SR:]
     if not days:
         r2 = random.Random(9)
-        days = [r2.choice([0, 0, 0, 1, 2, 3, 5]) for _ in range(SC * ROWS)]
-    days = [0] * (SC * ROWS - len(days)) + days
+        days = [r2.choice([0, 0, 0, 1, 2, 3, 5]) for _ in range(SC * SR)]
+    days = [0] * (SC * SR - len(days)) + days
     lvls = levels(days)
     path = []
     for col in range(SC):
-        rows = range(ROWS) if col % 2 == 0 else range(ROWS - 1, -1, -1)
-        path += [(col, r) for r in rows]
-    DS = 26.0
+        path += [(col, r) for r in (range(SR) if col % 2 == 0 else range(SR - 1, -1, -1))]
+    DS = 30.0
     step = DS / len(path)
     when = {p: i * step for i, p in enumerate(path)}
     for col in range(SC):
-        for row in range(ROWS):
-            x, y = X0 + (SC0 + col) * P, Y0 + row * P
-            lvl = lvls[col * ROWS + row]
+        for row in range(SR):
+            x, y = SX + col * SP, SY + row * SP
+            lvl = lvls[col * SR + row]
             if lvl:
                 tw = when[(col, row)] / DS
-                b.append(rect(x, y, lv[lvl], CS, f'<animate attributeName="fill" values="{lv[lvl]};{lv[0]};{lv[lvl]}" '
-                                                  f'keyTimes="0;{tw + .004:.4f};0.985" dur="{DS}s" calcMode="discrete" repeatCount="indefinite"/>'))
+                b.append(rect(x, y, lv[lvl], SCS, f'<animate attributeName="fill" values="{lv[lvl]};{lv[0]};{lv[lvl]}" '
+                                                   f'keyTimes="0;{tw + .003:.4f};0.985" dur="{DS}s" calcMode="discrete" repeatCount="indefinite"/>'))
             else:
-                b.append(rect(x, y, lv[0], CS))
-    dpath = "M" + " L".join(f"{X0 + (SC0 + cc) * P + CS / 2:.1f} {Y0 + r * P + CS / 2:.1f}" for cc, r in path)
-    for k in range(6, 0, -1):
-        b.append(f'<rect x="-4.5" y="-4.5" width="9" height="9" rx="2.5" fill="{c["snake2"] if k > 1 else c["snake"]}" '
-                 f'opacity="{1 - (k - 1) * .13:.2f}"><animateMotion path="{dpath}" dur="{DS}s" begin="{-(k - 1) * step:.2f}s" '
+                b.append(rect(x, y, lv[0], SCS))
+    dpath = "M" + " L".join(f"{SX + cc * SP + SCS / 2:.1f} {SY + r * SP + SCS / 2:.1f}" for cc, r in path)
+    for k in range(7, 0, -1):
+        b.append(f'<rect x="-5" y="-5" width="10" height="10" rx="3" fill="{c["snake2"] if k > 1 else c["snake"]}" '
+                 f'opacity="{1 - (k - 1) * .11:.2f}"><animateMotion path="{dpath}" dur="{DS}s" begin="{-(k - 1) * step:.2f}s" '
                  f'repeatCount="indefinite"/></rect>')
-    b.append(f'<circle r="6.5" fill="{c["snake"]}"><animateMotion path="{dpath}" dur="{DS}s" repeatCount="indefinite"/></circle>')
-    ly = H - 20
-    b.append(t(20, ly + 4, "name ⇄ photo", 12, c["mu"]) +
-             t(X0 + SC0 * P, ly + 4, "a snake eats my last year of commits", 12, c["mu"]))
-    return svg(W, H, "".join(b), c, "pavel ivanov written in contribution squares, switching to a pixel photo; "
-                                    "a snake eats the last year of contributions. " + ABOUT)
+    b.append(f'<circle r="7" fill="{c["snake"]}"><animateMotion path="{dpath}" dur="{DS}s" repeatCount="indefinite"/></circle>')
+    return svg(W, H, "".join(b), c, "pavel ivanov: name in contribution squares that turns into a pixel photo; "
+                                    + ABOUT + "; github numbers, stack, and a snake eating the last year of commits.")
 
 
 # ======================================================================= repo cards
@@ -199,66 +244,17 @@ STACK = [("next.js", "nextdotjs"), ("react", "react"), ("typescript", "typescrip
          ("mcp", "modelcontextprotocol"), ("stripe", "stripe"), ("figma", "figma"), ("git", "git")]
 
 
-def stack(th):
-    c = T[th]
-    lv = c["lv"]
-    W, H = 900, 84
-    b = []
-    n = len(STACK)
-    gap = (W - 40 - n * 44) / (n - 1)
-    for i, (label, slug) in enumerate(STACK):
-        x = 20 + i * (44 + gap)
-        b.append(f'<rect x="{x:.1f}" y="20" width="44" height="44" rx="8" fill="{lv[0]}">'
-                 f'<animate attributeName="fill" values="{lv[0]};{lv[2]};{lv[0]}" dur="1.2s" begin="{.3 + i * .12:.2f}s"/></rect>'
-                 f'<g transform="translate({x + 11:.1f} 31) scale(.917)"><path d="{icon_path(slug)}" fill="{c["fg"]}"/></g>')
-    return svg(W, H, "".join(b), c, "stack: " + ", ".join(s for s, _ in STACK))
-
-
-# ======================================================================= numbers
-def stats(th, d):
-    c = T[th]
-    lv = c["lv"]
-    W, H = 900, 150
-    dash = "—"
-    nums = [(f'{d["contrib"]:,}' if d else dash, "contributions, last year"), (str(d["repos"]) if d else dash, "public repos"),
-            (f'{d["best"]} days' if d else dash, "longest streak"), (str(d["prs"]) if d else dash, "pull requests")]
-    b = []
-    for i, (v, lab) in enumerate(nums):
-        x = 24 + i * 218
-        b.append(t(x, 52, v, 26, c["fg"], w=600) + t(x, 74, lab, 12.5, c["mu"]))
-    # languages as a row of squares
-    langs = d["langs"] if d else []
-    total = sum(s for _, (s, _) in langs) or 1
-    cells, CN = [], 60
-    for n, (s, col) in langs:
-        cells += [col] * round(CN * s / total)
-    cells = (cells + [lv[0]] * CN)[:CN]
-    for i, col in enumerate(cells):
-        b.append(rect(24 + i * 14.2, 96, col))
-    x = 24
-    for n, (s, col) in langs:
-        lab = f"{n.lower()} {100 * s / total:.0f}%"
-        b.append(rect(x, 120, col, 9) + t(x + 14, 129, esc(lab), 11.5, c["mu"], M))
-        x += 30 + len(lab) * 7
-    if not langs:
-        b.append(t(24, 130, "numbers and languages fill in after the first daily refresh", 11.5, c["mu"], M))
-    return svg(W, H, "".join(b), c, "github numbers")
-
-
 def build(d):
     for th in T:
-        def save(name, s):
+        def save(name, x):
             with open(os.path.join(A, f"{name}-{th}.svg"), "w", encoding="utf-8") as f:
-                f.write(s)
-        save("hero", hero(th, d))
-        save("stats", stats(th, d))
-        save("stack", stack(th))
+                f.write(x)
+        save("board", board(th, d))
         for i, r in enumerate(REPOS):
             save(f"repo-{r['slug']}", card(th, r, i))
 
 
 def build_live(d):
     for th in T:
-        for name, s in (("hero", hero(th, d)), ("stats", stats(th, d))):
-            with open(os.path.join(A, f"{name}-{th}.svg"), "w", encoding="utf-8") as f:
-                f.write(s)
+        with open(os.path.join(A, f"board-{th}.svg"), "w", encoding="utf-8") as f:
+            f.write(board(th, d))

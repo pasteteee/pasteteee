@@ -1,6 +1,6 @@
 name: Profile stats
 
-# Refreshes the snake field and the numbers once a day.
+# Refreshes the board (numbers, languages, snake field) once a day.
 on:
   schedule:
     - cron: "17 3 * * *"
@@ -21,7 +21,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Build stats card
+      - name: Build board
         run: python3 scripts/build_profile.py stats
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -31,7 +31,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/hero-*.svg assets/stats-*.svg
+          git add assets/board-*.svg
           if git diff --cached --quiet; then
             echo "Nothing new."
           else

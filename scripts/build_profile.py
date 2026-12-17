@@ -476,21 +476,11 @@ def readme():
     for i in range(0, len(pp.REPOS), 2):
         rows.append("&nbsp;".join(f'<a href="{r["url"]}">{pic("repo-" + r["slug"], r["name"] + ": " + r["desc"], "49%")}</a>'
                                   for r in pp.REPOS[i:i + 2]))
-    md = f"""{pic("hero", "pavel ivanov: name in contribution squares that turns into a pixel photo, next to a snake eating a year of commits. " + pp.ABOUT, "100%")}
-
-<p align="center">{ct}</p>
-
-### projects
+    md = f"""{pic("board", "pavel ivanov: name in contribution squares that turns into a pixel photo, github numbers, stack, and a snake eating a year of commits. " + pp.ABOUT, "100%")}
 
 {chr(10).join(rows)}
 
-### stack
-
-{pic("stack", "stack: " + ", ".join(s for s, _ in pp.STACK), "100%")}
-
-### numbers
-
-{pic("stats", "github numbers, refreshed daily", "100%")}
+<p align="center">{ct}</p>
 """
     with open(os.path.join(ROOT, "README.md"), "w", encoding="utf-8") as f:
         f.write(md)
