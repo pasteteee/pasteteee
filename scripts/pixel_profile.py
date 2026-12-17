@@ -320,7 +320,7 @@ REPOS = [
          desc="A landing page for a coffee roastery that scores 97 on Lighthouse mobile."),
 ]
 
-GW, GH, NF = 20, 8, 16  # scene grid and frames
+GW, GH, NF = 32, 10, 24  # scene grid and frames
 
 
 def _line(x0, y0, x1, y1):
@@ -330,107 +330,155 @@ def _line(x0, y0, x1, y1):
     return pts
 
 
+def _disc(on, cx, cy, r0, r1, lvl):
+    for x in range(GW):
+        for y in range(GH):
+            d = ((x - cx) ** 2 + (y - cy) ** 2) ** .5
+            if r0 <= d <= r1:
+                on[(x, y)] = lvl
+
+
 def scene(kind, f):
     """cells lit at frame f: {(x, y): level 1..4}"""
     import math
     on = {}
-    if kind == "toy":  # a round toy grows round by round, then ears and eyes
-        r = min(f, 9) * .42
+    ph = f / NF * 2 * math.pi
+    if kind == "toy":  # amigurumi bear crocheted round by round, yarn running from the ball
+        r = min(f, 12) * .38
         for x in range(GW):
             for y in range(GH):
-                d = ((x - 9.5) ** 2 + ((y - 4) * 1.25) ** 2) ** .5
-                if d <= r:
-                    on[(x, y)] = 2 if int(d) % 2 else 3
-        if f >= 10:
-            for p in ((6, 0), (13, 0), (6, 1), (13, 1)):
+                d = ((x - 19) ** 2 + (y - 5.2) ** 2) ** .5
+                if d <= min(r, 4.6):
+                    on[(x, y)] = 3 if int(d * 1.2) % 2 else 2
+        if f >= 13:
+            for ex in (15, 22):
+                for p in ((ex, 0), (ex + 1, 0), (ex, 1), (ex + 1, 1)):
+                    on[p] = 4
+            on[(17, 4)] = on[(21, 4)] = 1 if f % 8 == 0 else 4
+            for p in ((18, 7), (19, 7), (20, 7)):
                 on[p] = 4
-        if f >= 11:
-            on[(8, 3)] = on[(11, 3)] = 4 if f % 4 else 1
-    elif kind == "video":  # a screen with a play button and a progress bar
-        for x in range(5, 15):
-            on[(x, 0)] = on[(x, 6)] = 1
-        for y in range(7):
-            on[(5, y)] = on[(14, y)] = 1
-        for y, w in ((2, 1), (3, 2), (4, 1)):
-            for x in range(9, 9 + w):
-                on[(x, y)] = 4
-        on[(9, 3)] = 4
-        for x in range(5, 15):
-            on[(x, 7)] = 3 if x - 5 < f * 10 // NF + 1 else 1
+            on[(19, 6)] = 4
+        _disc(on, 4, 6.5, 0, 2.6, 2)
+        on[(3, 5)] = on[(5, 7)] = 3
+        if f < 13:  # yarn from the ball to the growing round
+            for p in _line(6, 5, 19 - round(r), 5):
+                if p not in on:
+                    on[p] = 1
+            on[(19 - round(r), 5)] = 4
+    elif kind == "video":  # nine agents pass the work along, then the video plays
+        for i in range(9):
+            x = 2 + i * 3
+            on[(x, 0)] = on[(x + 1, 0)] = 4 if f // 2 % 9 == i else 2
+        for x in range(7, 26):
+            on[(x, 2)] = on[(x, 8)] = 2
+        for y in range(2, 9):
+            on[(7, y)] = on[(25, y)] = 2
+        for k, w in enumerate((1, 2, 3, 2, 1)):
+            for x in range(15, 15 + w):
+                on[(x, 3 + k)] = 4
+        prog = f * 17 // NF
+        for x in range(8, 25):
+            on[(x, 9)] = 3 if x - 8 <= prog else 1
     elif kind == "eq":
-        for x in range(1, GW - 1):
-            h = 1 + int(3.5 * (1 + math.sin(f * .8 + x * .9) * math.cos(x * .35 - f * .3)))
-            for k in range(min(h, GH)):
-                on[(x, GH - 1 - k)] = 4 if k == h - 1 else (3 if k > 2 else 2)
-    elif kind == "race":  # road with dashes and two cars
         for x in range(GW):
-            on[(x, 1)] = on[(x, 6)] = 1
-            if (x + f) % 4 < 2:
-                on[(x, 4)] = 2 if False else on.get((x, 4), 0)
-            if (x - f * 2) % 5 < 2:
-                on[(x, 3)] = 1
-        for (cx, cy, lvl) in (((f * 2) % (GW + 4) - 3, 2, 4), ((f * 3 + 8) % (GW + 4) - 3, 4, 3)):
-            for dx in range(3):
+            h = 1 + 4.2 * (1 + math.sin(ph * 2 + x * .55) * math.cos(x * .23 - ph))
+            h = int(min(h, GH))
+            for k in range(h):
+                on[(x, GH - 1 - k)] = 4 if k == h - 1 else (3 if k > 4 else (2 if k > 1 else 1))
+    elif kind == "race":  # two-lane road, curbs, moving dashes, two cars and a boost
+        for x in range(GW):
+            on[(x, 0)] = on[(x, 9)] = 3 if (x + f) % 4 < 2 else 1
+            if (x + f * 2) % 6 < 3:
+                on[(x, 5)] = 1
+        if f % 6 < 4:
+            on[(24, 7)] = on[(25, 7)] = 4
+        for cx, cy, lvl, sp in ((f * 2 % 38 - 5, 2, 4, 2), ((f * 3 + 14) % 38 - 5, 6, 3, 3)):
+            for dx in range(5):
+                for dy in range(2):
+                    if 0 <= cx + dx < GW:
+                        on[(cx + dx, cy + dy)] = lvl
+            for dx in (0, 4):
                 if 0 <= cx + dx < GW:
-                    on[(cx + dx, cy)] = lvl
-                    on[(cx + dx, cy + 1)] = lvl
-        on = {k: v for k, v in on.items() if v}
-    elif kind == "graph":  # nodes link up one edge at a time
-        nodes = [(2, 1), (8, 0), (15, 2), (5, 5), (11, 4), (17, 6), (1, 7)]
-        edges = [(0, 1), (1, 2), (0, 3), (3, 4), (1, 4), (4, 2), (4, 5), (3, 6)]
-        for i, (a, b2) in enumerate(edges[:min(f // 2 + 1, len(edges))]):
-            for p in _line(*nodes[a], *nodes[b2]):
-                on[p] = 3 if i == f // 2 else 2
+                    on[(cx + dx, cy + 2)] = 1
+            if 0 <= cx + 3 < GW:
+                on[(cx + 3, cy)] = 2
+    elif kind == "graph":  # notes connect into a knowledge graph, a pulse runs along it
+        nodes = [(2, 1), (9, 0), (16, 3), (24, 1), (30, 4), (5, 6), (12, 8), (20, 7), (27, 9), (1, 9)]
+        edges = [(0, 1), (1, 2), (2, 3), (3, 4), (0, 5), (5, 6), (6, 2), (6, 7), (7, 8), (7, 2), (4, 8), (5, 9)]
+        shown = min(f // 1 + 1, len(edges))
+        for i, (a2, b2) in enumerate(edges[:shown]):
+            pts = _line(*nodes[a2], *nodes[b2])
+            for p in pts:
+                on[p] = 2
+            if i == f % len(edges):
+                on[pts[len(pts) // 2]] = 4
         for p in nodes:
-            on[p] = 4
-    elif kind == "wheel":  # a steering wheel turning left and right
-        ang = math.sin(f / NF * 2 * math.pi) * .9
+            on[p] = 4 if p != nodes[f % len(nodes)] else 3
+    elif kind == "wheel":  # steering wheel turning, road edges rushing past
+        ang = math.sin(ph) * .8
+        _disc(on, 15.5, 5, 3.2, 4.7, 3)
+        for k in (0, 2.1, 4.2):
+            a2 = ang + k + math.pi / 2
+            for rr in (1, 2, 3):
+                on[(round(15.5 + math.cos(a2) * rr), round(5 + math.sin(a2) * rr))] = 4
+        on[(15, 5)] = on[(16, 5)] = 4
+        for y in range(GH):
+            if (y + f) % 3 == 0:
+                on[(2 + (9 - y) // 3, y)] = 2
+                on[(29 - (9 - y) // 3, y)] = 2
+    elif kind == "wave":  # waveform with a pitch line above it
         for x in range(GW):
-            for y in range(GH):
-                d = ((x - 9.5) ** 2 + ((y - 3.5) * 1.3) ** 2) ** .5
-                if 3.6 <= d <= 4.6:
-                    on[(x, y)] = 3
-        for k in range(-4, 5):
-            on[(round(9.5 + math.cos(ang) * k), round(3.5 + math.sin(ang) * k / 1.3))] = 4
-        on[(9, 3)] = on[(10, 3)] = on[(9, 4)] = on[(10, 4)] = 2
-    elif kind == "wave":
-        for x in range(GW):
-            env = math.sin(math.pi * x / (GW - 1))
-            h = abs(math.sin(x * .9 + f * .7)) * env * 3.6
+            env = math.sin(math.pi * x / (GW - 1)) ** .7
+            h = abs(math.sin(x * .7 + ph * 2)) * env * 3.4
             for k in range(-int(h), int(h) + 1):
-                if 0 <= 3 + k < GH:
-                    on[(x, 3 + k)] = 4 if abs(k) == int(h) else 2
-    elif kind == "chat":  # a question bubble, typing dots, an answer
-        for x in range(1, 9):
-            on[(x, 0)] = on[(x, 2)] = 2
-        on[(1, 1)] = on[(8, 1)] = 2
-        on[(2, 3)] = 2
+                on[(x, 6 + k)] = 4 if abs(k) == int(h) else 2
+            py = round(1.5 + math.sin(x * .25 - ph) * 1.2)
+            on[(x, py)] = 3
+    elif kind == "chat":  # a question, typing dots, an answer written line by line
+        for x in range(1, 15):
+            on[(x, 0)] = on[(x, 3)] = 2
+        for y in (1, 2):
+            on[(1, y)] = on[(14, y)] = 2
+        for x in range(3, 12):
+            on[(x, 1)] = 1
+        for x in range(3, 9):
+            on[(x, 2)] = 1
+        on[(3, 4)] = 2
         if f < 8:
             for i in range(3):
-                on[(12 + i * 2, 5)] = 4 if (f % 3) == i else 1
+                on[(20 + i * 3, 7)] = 4 if f % 3 == i else 1
         else:
-            for x in range(10, 19):
-                on[(x, 4)] = on[(x, 6)] = 3
-                if x < 10 + (f - 7) * 2:
-                    on[(x, 5)] = 4
-            on[(10, 5)] = on[(18, 5)] = 3
-            on[(17, 7)] = 3
-    elif kind == "cup":
-        for x in range(6, 13):
-            on[(x, 7)] = 3
-        for y in range(4, 7):
-            on[(6, y)] = on[(12, y)] = 3
-        for x in range(7, 12):
+            for x in range(14, 31):
+                on[(x, 5)] = on[(x, 9)] = 3
+            for y in range(5, 10):
+                on[(14, y)] = on[(30, y)] = 3
+            n = (f - 7) * 3
+            for row, ln in ((6, 14), (7, 12), (8, 9)):
+                for x in range(16, 16 + ln):
+                    if n > 0:
+                        on[(x, row)] = 4
+                        n -= 1
+    elif kind == "cup":  # cup on a saucer, steam curling, beans around
+        for x in range(9, 24):
+            on[(x, 9)] = 2
+        for x in range(11, 21):
+            on[(x, 8)] = 3
+        for y in range(4, 8):
+            on[(10, y)] = on[(20, y)] = 3
+        for x in range(11, 20):
             on[(x, 4)] = 2
-            on[(x, 5)] = on[(x, 6)] = 4
-        on[(13, 5)] = on[(14, 5)] = on[(14, 4)] = on[(13, 4)] = 2
-        on[(13, 4)] = 0
-        for i, sx in enumerate((8, 10)):
-            yy = 3 - ((f + i * 2) % 4)
-            if yy >= 0:
-                on[(sx + (yy % 2), yy)] = 1 + (yy % 2)
-        on = {k: v for k, v in on.items() if v}
-    return on
+            for y in (5, 6, 7):
+                on[(x, y)] = 4
+        for p in ((21, 5), (22, 5), (22, 6), (21, 7)):
+            on[p] = 3
+        for i, sx in enumerate((13, 15, 17)):
+            for k in range(4):
+                yy = 3 - k
+                if (k + f + i * 2) % 5 < 3:
+                    on[(sx + round(math.sin(k * 1.3 + ph * 2 + i)), yy)] = 1 + (k < 2)
+        for p in ((3, 7), (4, 7), (27, 6), (28, 6), (5, 3), (26, 2)):
+            on[p] = 3
+    return {k: v for k, v in on.items() if v and 0 <= k[0] < GW and 0 <= k[1] < GH}
 
 
 def wrap(s, n):
@@ -447,30 +495,28 @@ def wrap(s, n):
 def card(th, r, idx):
     c = T[th]
     lv = c["lv"]
-    W, H = 290, 246
-    P, CS, x0, y0 = 13, 10.4, 15 + (260 - GW * 13 + 2.6) / 2, 16
+    W, H = 290, 188
+    P, CS, x0, y0 = 8.2, 6.6, 14 + .8, 14
     frames = [scene(r["scene"], f) for f in range(NF)]
-    D = NF * .25
-    b = [f'<rect x="1" y="1" width="{W - 2}" height="{GH * P + 22}" rx="6" fill="{lv[0]}" opacity=".35"/>']
+    D = NF * .2
+    b = []
     for gy in range(GH):
         for gx in range(GW):
             cols = [lv[fr.get((gx, gy), 0)] for fr in frames]
             x, y = x0 + gx * P, y0 + gy * P
             if len(set(cols)) == 1:
-                b.append(rect(x, y, cols[0], CS))
+                b.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{CS}" height="{CS}" rx="1.5" fill="{cols[0]}"/>')
             else:
-                b.append(rect(x, y, cols[0], CS, f'<animate attributeName="fill" values="{";".join(cols + [cols[0]])}" '
-                                                 f'dur="{D}s" begin="{idx * .3:.1f}s" calcMode="discrete" repeatCount="indefinite"/>'))
-    ty = y0 + GH * P + 30
-    b.append(f'<path d="M15 {ty - 12} h9 a1.5 1.5 0 0 1 1.5 1.5 v11 h-9 a1.5 1.5 0 0 0 -1.5 1.5z M15 {ty + 2} v-12.5" fill="none" '
-             f'stroke="{c["mu"]}" stroke-width="1.3"/>')
-    b.append(t(33, ty, esc(r["name"]), 15, c["link"], w=600))
-    for i, ln in enumerate(wrap(r["desc"], 40)[:3]):
-        b.append(t(15, ty + 23 + i * 16.5, esc(ln), 12, c["mu"]))
-    by = H - 16
-    b.append(f'<circle cx="21" cy="{by - 4}" r="5.5" fill="{r["lang"][1]}"/>' + t(32, by, r["lang"][0], 11.5, c["mu"]))
-    if r.get("fork"):
-        b.append(t(W - 15, by, "fork of " + r["fork"], 11.5, c["mu"], anchor="end"))
+                b.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{CS}" height="{CS}" rx="1.5" fill="{cols[0]}">'
+                         f'<animate attributeName="fill" values="{";".join(cols + [cols[0]])}" dur="{D:.1f}s" '
+                         f'begin="{idx * .3:.1f}s" calcMode="discrete" repeatCount="indefinite"/></rect>')
+    ty = y0 + GH * P + 22
+    b.append(t(14, ty, esc(r["name"]), 14.5, c["link"], w=600))
+    tag = r["lang"][0] + (" · fork" if r.get("fork") else "")
+    b.append(f'<circle cx="{W - 23 - len(tag) * 6.1:.1f}" cy="{ty - 4}" r="4.5" fill="{r["lang"][1]}"/>'
+             + t(W - 14, ty, esc(tag), 11, c["mu"], anchor="end"))
+    for i, ln in enumerate(wrap(r["desc"], 44)[:3]):
+        b.append(t(14, ty + 19 + i * 15, esc(ln), 11.5, c["mu"]))
     return svg(W, H, "".join(b), c, f'{r["name"]}: {r["desc"]}')
 
 
