@@ -11,10 +11,7 @@ import json
 import os
 import urllib.request
 
-from pixel import (
-    BG, BG2, BG3, PINK, CYAN, YELLOW, GREEN, ORANGE, WHITE, GREY, SHADOW,
-    svg, text, text_width, pixel_box,
-)
+from pixel import *  # noqa: F401,F403
 
 USER = os.environ.get("GH_USER", "pasteteee")
 TOKEN = os.environ.get("GITHUB_TOKEN")
@@ -106,7 +103,7 @@ def level(contrib):
 
 
 def render(d):
-    body = [pixel_box(0, 0, W, H, BG, BG3, "#4d3a8a", "#140d29", 6)]
+    body = [pixel_box(0, 0, W, H, BG, BG3, EDGE, DEEP, 6)]
     # ---- left panel: player stats
     body.append(text("CHARACTER", 32, 30, 3, CYAN, shadow=SHADOW))
     if d:
@@ -114,7 +111,7 @@ def render(d):
         body.append(text(f"LVL {lvl}", 452 - text_width(f"LVL {lvl}", 3), 30, 3, YELLOW, shadow=SHADOW))
         # XP bar
         bx, by, bw = 32, 70, 420
-        body.append(f'<rect x="{bx}" y="{by}" width="{bw}" height="20" fill="#140d29"/>')
+        body.append(f'<rect x="{bx}" y="{by}" width="{bw}" height="20" fill="{DEEP}"/>')
         fill = max(8, int((bw - 8) * xp / need))
         body.append(
             f'<rect x="{bx + 4}" y="{by + 4}" width="0" height="12" fill="{GREEN}">'
@@ -146,7 +143,7 @@ def render(d):
         y += 32
     # divider
     for yy in range(28, H - 28, 12):
-        body.append(f'<rect x="484" y="{yy}" width="4" height="6" fill="#4d3a8a"/>')
+        body.append(f'<rect x="484" y="{yy}" width="4" height="6" fill="{EDGE}"/>')
     # ---- right panel: languages
     body.append(text("SPELLBOOK", 516, 30, 3, PINK, shadow=SHADOW))
     body.append(text("TOP LANGUAGES", 516, 62, 2, GREY))
@@ -159,7 +156,7 @@ def render(d):
             body.append(text(name[:14], 516, y, 2, WHITE))
             body.append(text(label, 928 - text_width(label, 2), y, 2, color))
             bw = 412
-            body.append(f'<rect x="516" y="{y + 20}" width="{bw}" height="12" fill="#140d29"/>')
+            body.append(f'<rect x="516" y="{y + 20}" width="{bw}" height="12" fill="{DEEP}"/>')
             segs = bw // 12
             n = max(1, round(segs * pct / 100))
             seg = "".join(

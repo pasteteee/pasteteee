@@ -150,24 +150,56 @@ def pixel_box(x, y, w, h, fill, border, light, dark, b=4):
     )
 
 
-# Arcade palette
-BG = "#0f0a1f"
-BG2 = "#1b1236"
-BG3 = "#2a1b52"
-PINK = "#ff4f9a"
-CYAN = "#3df2ff"
-YELLOW = "#ffd23f"
-GREEN = "#5bff7a"
-ORANGE = "#ff8a3d"
-WHITE = "#f4f1ff"
-GREY = "#8b7fb5"
-SHADOW = "#05030c"
+# ---------------------------------------------------------------- palettes
+# Pick one with the PALETTE env var; "sakura" is the default.
+PALETTES = {
+    # pink + teal, taken from the avatar
+    "sakura": dict(
+        BG="#0a1214", BG2="#102024", BG3="#18323a", DEEP="#060c0e", EDGE="#2c5a63",
+        SKY=["#0a1214", "#0d1a1d", "#112327", "#152d32", "#1b383d", "#2e3d4a", "#4a3f52"],
+        CITY_FAR="#1a3036", CITY_NEAR="#0c191c", GROUND="#0a1416", GROUND2="#14282d", GROUND3="#18323a",
+        GRASS1="#3ddbc4", GRASS2="#2bb3a0", MOON="#ffe3c4", MOON_SPOT="#e8c9a6",
+        PINK="#ff8fab", CYAN="#3ddbc4", YELLOW="#ffd59e", GREEN="#a8f0c6", ORANGE="#ffa07a",
+        PURPLE="#c3a6ff", WHITE="#f3eee6", GREY="#86a6ab", SHADOW="#030708",
+        HERO=dict(H="#f07a9a", S="#ffd6b8", E="#1a1214", M="#d9776a", T="#2bb3a0", o="#ffa07a",
+                  O="#5a2a1a", N="#c9a26b", K="#f3eee6", P="#2c3e66", B="#f3eee6"),
+    ),
+    # classic handheld green
+    "gameboy": dict(
+        BG="#0b1a0b", BG2="#0f2a12", BG3="#173d1a", DEEP="#071107", EDGE="#306230",
+        SKY=["#0b1a0b", "#0d200e", "#102612", "#132d15", "#173419", "#1d3d1d", "#244722"],
+        CITY_FAR="#173d1a", CITY_NEAR="#0a170a", GROUND="#0b1a0b", GROUND2="#132d15", GROUND3="#173d1a",
+        GRASS1="#9bbc0f", GRASS2="#8bac0f", MOON="#c4e05a", MOON_SPOT="#9bbc0f",
+        PINK="#9bbc0f", CYAN="#c4e05a", YELLOW="#e0f8a0", GREEN="#8bac0f", ORANGE="#b5d43a",
+        PURPLE="#6f9a2a", WHITE="#e0f8d0", GREY="#6a8f4a", SHADOW="#041004",
+        HERO=dict(H="#0f380f", S="#c4e05a", E="#0f380f", M="#306230", T="#8bac0f", o="#9bbc0f",
+                  O="#0f380f", N="#306230", K="#e0f8d0", P="#306230", B="#0f380f"),
+    ),
+    # warm amber CRT terminal
+    "amber": dict(
+        BG="#120b05", BG2="#1d1209", BG3="#2c1c0e", DEEP="#0a0603", EDGE="#5a3a16",
+        SKY=["#120b05", "#180e06", "#1f1208", "#29160a", "#36190c", "#4a1d0f", "#5e2411"],
+        CITY_FAR="#2c1c0e", CITY_NEAR="#120b05", GROUND="#120b05", GROUND2="#24170b", GROUND3="#2c1c0e",
+        GRASS1="#ffb000", GRASS2="#e08a00", MOON="#ffe0a0", MOON_SPOT="#e8c080",
+        PINK="#ff6a3d", CYAN="#ffb000", YELLOW="#ffd27a", GREEN="#ffc94a", ORANGE="#ff8c1a",
+        PURPLE="#e8453c", WHITE="#fff1d6", GREY="#a07c4c", SHADOW="#050200",
+        HERO=dict(H="#3b2010", S="#ffd6a0", E="#1a0a04", M="#c0502a", T="#ffb000", o="#ff6a3d",
+                  O="#3b2010", N="#c9a26b", K="#fff1d6", P="#5a3a16", B="#ff6a3d"),
+    ),
+}
+
+import os as _os
+
+PALETTE_NAME = _os.environ.get("PALETTE", "sakura")
+_P = PALETTES[PALETTE_NAME]
+globals().update({k: v for k, v in _P.items() if k != "HERO"})
+HERO_PAL = _P["HERO"]
 
 # The player: a little dev with a guitar (16x16)
 HERO = [
     "................",
     ".....HHHHHH.....",
-    "....HHHHHHHH....",
+    "...HHHHHHHHHH...",
     "....HHSSSSHH....",
     "....HSSSSSSH....",
     "....SSESSESS....",
@@ -182,16 +214,3 @@ HERO = [
     ".....PPPPPP.....",
     ".....BB..BB.....",
 ]
-HERO_PAL = {
-    "H": "#3b2a1a",  # hair
-    "S": "#ffcc99",  # skin
-    "E": "#1a1030",  # eyes
-    "M": "#d9776a",  # mouth
-    "T": "#3df2ff",  # t-shirt
-    "o": "#ff8a3d",  # guitar body
-    "O": "#3b2a1a",  # sound hole
-    "N": "#c9a26b",  # neck
-    "K": "#f4f1ff",  # headstock
-    "P": "#4b3f9e",  # jeans
-    "B": "#ff4f9a",  # sneakers
-}
