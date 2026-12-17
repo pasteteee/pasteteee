@@ -19,10 +19,10 @@ A = os.path.join(ROOT, "assets")
 USER = os.environ.get("GH_USER", "pasteteee")
 
 THEMES = {
-    "dark": dict(card="#121316", line="#26282c", ink="#ecebe8", mute="#8d8f94", faint="#1b1c1f",
-                 accent="#c8b591", accent2="#7d6f57", good="#9fbf9a", heat="#c8b591"),
-    "light": dict(card="#fbfaf7", line="#e3e1db", ink="#1d1d1f", mute="#6e6e73", faint="#f0eee9",
-                  accent="#9a8462", accent2="#cbbda3", good="#5f8a5a", heat="#9a8462"),
+    "dark": dict(card="#161b22", line="#30363d", ink="#e6edf3", mute="#8b949e", faint="#21262d",
+                 accent="#7aa2f7", accent2="#3d5a99", good="#56d364", heat="#7aa2f7"),
+    "light": dict(card="#f6f8fa", line="#d0d7de", ink="#1f2328", mute="#656d76", faint="#eaeef2",
+                  accent="#3d63dd", accent2="#a8bdf5", good="#1a7f37", heat="#3d63dd"),
 }
 SANS = "-apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif"
 MONO = "ui-monospace, 'SFMono-Regular', 'Cascadia Mono', Consolas, 'Liberation Mono', monospace"
@@ -469,27 +469,15 @@ def grid(items, prefix):
 
 def readme():
     links = "&nbsp;\n".join(f'<a href="{url}">{pic(f"link-{slug}", label)}</a>' for slug, label, url in LINKS)
-    md = f"""{pic("hero", "pavel ivanov, minsk. building ai products at pyxl.ai", "100%")}
+    md = f"""{pic("hero", "hey, i'm pavel ivanov. " + " ".join(scenes.ABOUT), "100%")}
 
 {links}
 
 <br>
 
-### about
+### projects
 
-{pic("about", "what i do: take web products from idea to production with next.js, supabase, stripe, llms, rag, mcp and three.js. how i work: mvp first, decisions from data, growing into project management. bsuir software engineering, class of 2028.", "100%")}
-
-<br>
-
-### things i build
-
-{grid(scenes.REPOS, "repo")}
-
-<br>
-
-### wins
-
-{pic("wins", "3 products in production; icpc 53rd place; informatics olympiad 3rd-degree diploma; lighthouse 97+ on mobile", "100%")}
+{grid(scenes.PROJECTS, "repo")}
 
 <br>
 
@@ -502,10 +490,6 @@ def readme():
 ### stack
 
 {pic("stack", "stack: " + ", ".join(s for s, _ in STACK), "100%")}
-
-<br>
-
-{pic("footer", "thanks for stopping by", "100%")}
 """
     with open(os.path.join(ROOT, "README.md"), "w", encoding="utf-8") as f:
         f.write(md)
@@ -517,14 +501,11 @@ if __name__ == "__main__":
         both("activity", activity, fetch(tok) if tok else None)
         sys.exit()
     import scenes
-    both("hero", scenes.hero)
-    both("footer", scenes.footer)
+    both("hero", scenes.header)
     for slug, label, _ in LINKS:
         both(f"link-{slug}", link_pill, slug, label)
-    for p in scenes.REPOS:
-        both(f"repo-{p['slug']}", scenes.repo_card, p)
-    both("about", about)
-    both("wins", wins)
+    for p in scenes.PROJECTS:
+        both(f"repo-{p['slug']}", scenes.project_card, p)
     both("stack", stack)
     if not os.path.exists(os.path.join(A, "activity-dark.svg")):
         both("activity", activity, None)
