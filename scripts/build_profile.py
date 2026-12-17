@@ -467,6 +467,15 @@ def grid(items, prefix):
     return "\n\n".join(rows)
 
 
+def bento():
+    rows = []
+    for row in scenes.ROWS:
+        rows.append("".join(
+            f'<a href="{scenes.PROJECTS[i]["url"]}">{pic("repo-" + scenes.PROJECTS[i]["slug"], scenes.PROJECTS[i]["name"] + ": " + scenes.PROJECTS[i]["desc"], scenes.PROJECTS[i]["w"])}</a>'
+            for i in row))
+    return "\n".join(rows)
+
+
 def readme():
     links = "&nbsp;\n".join(f'<a href="{url}">{pic(f"link-{slug}", label)}</a>' for slug, label, url in LINKS)
     md = f"""{pic("hero", "hey, i'm pavel ivanov. " + " ".join(scenes.ABOUT), "100%")}
@@ -477,7 +486,7 @@ def readme():
 
 ### projects
 
-{grid(scenes.PROJECTS, "repo")}
+{bento()}
 
 <br>
 
