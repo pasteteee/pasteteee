@@ -1,4 +1,4 @@
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg"><img alt="animated scene: crochet toys walk past. hey, i&#x27;m pavel ivanov. i ship ai products at pyxl.ai" src="assets/hero-light.svg" width="100%"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg"><img alt="pavel ivanov, minsk. building ai products at pyxl.ai" src="assets/hero-light.svg" width="100%"></picture>
 
 <a href="https://t.me/pasteteee"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-telegram-dark.svg"><img alt="@pasteteee" src="assets/link-telegram-light.svg"></picture></a>&nbsp;
 <a href="mailto:pavel.meiruz@gmail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-gmail-dark.svg"><img alt="email me" src="assets/link-gmail-light.svg"></picture></a>&nbsp;
@@ -15,9 +15,9 @@
 
 ### things i build
 
-<a href="https://github.com/pasteteee/amikit"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/repo-amikit-dark.svg"><img alt="amikit: describe a crochet toy as json, get a 3d model, renders and a pattern." src="assets/repo-amikit-light.svg" width="49%"></picture></a>&nbsp;<a href="https://github.com/pasteteee/video-engine"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/repo-video-engine-dark.svg"><img alt="video-engine: nine ai agents take a youtube video from research to upload." src="assets/repo-video-engine-light.svg" width="49%"></picture></a>
+<a href="https://github.com/pasteteee/amikit"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/repo-amikit-dark.svg"><img alt="amikit: describe a crochet toy as json and get a 3d model, renders and a pattern." src="assets/repo-amikit-light.svg" width="49%"></picture></a>&nbsp;<a href="https://github.com/pasteteee/video-engine"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/repo-video-engine-dark.svg"><img alt="video-engine: nine ai agents take a youtube video from research to upload." src="assets/repo-video-engine-light.svg" width="49%"></picture></a>
 
-<a href="https://github.com/pasteteee/synthviz"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/repo-synthviz-dark.svg"><img alt="synthviz: composes electronic tracks and renders music videos." src="assets/repo-synthviz-light.svg" width="49%"></picture></a>&nbsp;<a href="https://github.com/pasteteee/nexora"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/repo-nexora-dark.svg"><img alt="nexora: notebooks as a knowledge base with an ai helper that cites sources." src="assets/repo-nexora-light.svg" width="49%"></picture></a>
+<a href="https://github.com/pasteteee/synthviz"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/repo-synthviz-dark.svg"><img alt="synthviz: composes electronic tracks and renders music-driven videos." src="assets/repo-synthviz-light.svg" width="49%"></picture></a>&nbsp;<a href="https://github.com/pasteteee/nexora"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/repo-nexora-dark.svg"><img alt="nexora: notebooks as a knowledge base with an ai helper that cites sources." src="assets/repo-nexora-light.svg" width="49%"></picture></a>
 
 <a href="https://github.com/pasteteee/VoiceLab"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/repo-voicelab-dark.svg"><img alt="voicelab: voice analysis app for windows, powered by praat." src="assets/repo-voicelab-light.svg" width="49%"></picture></a>&nbsp;<a href="https://github.com/pasteteee/coffee-site"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/repo-kvarta-dark.svg"><img alt="kvarta: landing page for a coffee roastery, fast on every phone." src="assets/repo-kvarta-light.svg" width="49%"></picture></a>
 
@@ -43,4 +43,4 @@
 
 <br>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/footer-dark.svg"><img alt="crochet toys waving goodbye. thanks for stopping by" src="assets/footer-light.svg" width="100%"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/footer-dark.svg"><img alt="thanks for stopping by" src="assets/footer-light.svg" width="100%"></picture>

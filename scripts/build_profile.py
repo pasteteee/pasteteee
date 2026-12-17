@@ -19,10 +19,10 @@ A = os.path.join(ROOT, "assets")
 USER = os.environ.get("GH_USER", "pasteteee")
 
 THEMES = {
-    "dark": dict(card="#11161d", line="#262e38", ink="#e8edf2", mute="#8a94a3", faint="#1a212a",
-                 accent="#ff8fab", accent2="#c25a78", good="#5ee38b", heat="#ff8fab"),
-    "light": dict(card="#ffffff", line="#d8dee4", ink="#1f2328", mute="#66707b", faint="#eef1f4",
-                  accent="#e0457b", accent2="#f3a7c0", good="#1f9d55", heat="#e0457b"),
+    "dark": dict(card="#121316", line="#26282c", ink="#ecebe8", mute="#8d8f94", faint="#1b1c1f",
+                 accent="#c8b591", accent2="#7d6f57", good="#9fbf9a", heat="#c8b591"),
+    "light": dict(card="#fbfaf7", line="#e3e1db", ink="#1d1d1f", mute="#6e6e73", faint="#f0eee9",
+                  accent="#9a8462", accent2="#cbbda3", good="#5f8a5a", heat="#9a8462"),
 }
 SANS = "-apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif"
 MONO = "ui-monospace, 'SFMono-Regular', 'Cascadia Mono', Consolas, 'Liberation Mono', monospace"
@@ -469,7 +469,7 @@ def grid(items, prefix):
 
 def readme():
     links = "&nbsp;\n".join(f'<a href="{url}">{pic(f"link-{slug}", label)}</a>' for slug, label, url in LINKS)
-    md = f"""{pic("hero", "animated scene: crochet toys walk past. hey, i'm pavel ivanov. i ship ai products at pyxl.ai", "100%")}
+    md = f"""{pic("hero", "pavel ivanov, minsk. building ai products at pyxl.ai", "100%")}
 
 {links}
 
@@ -505,7 +505,7 @@ def readme():
 
 <br>
 
-{pic("footer", "crochet toys waving goodbye. thanks for stopping by", "100%")}
+{pic("footer", "thanks for stopping by", "100%")}
 """
     with open(os.path.join(ROOT, "README.md"), "w", encoding="utf-8") as f:
         f.write(md)
