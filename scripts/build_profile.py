@@ -467,56 +467,29 @@ def grid(items, prefix):
     return "\n\n".join(rows)
 
 
-def bento():
-    rows = []
-    for row in scenes.ROWS:
-        rows.append("".join(
-            f'<a href="{scenes.PROJECTS[i]["url"]}">{pic("repo-" + scenes.PROJECTS[i]["slug"], scenes.PROJECTS[i]["name"] + ": " + scenes.PROJECTS[i]["desc"], scenes.PROJECTS[i]["w"])}</a>'
-            for i in row))
-    return "\n".join(rows)
-
-
 def readme():
-    links = "&nbsp;\n".join(f'<a href="{url}">{pic(f"link-{slug}", label)}</a>' for slug, label, url in LINKS)
-    md = f"""{pic("hero", "hey, i'm pavel ivanov. " + " ".join(scenes.ABOUT), "100%")}
+    import compose
+    pr = " · ".join(f'<a href="{x["url"]}">{x["name"]}</a>' for x in compose.PROJECTS)
+    ct = " · ".join(f'<a href="{url}">{kind}</a>' for kind, _, url in compose.CONTACTS)
+    md = f"""{pic("profile", "pavel ivanov. " + " ".join(compose.ABOUT), "100%")}
 
-{links}
-
-<br>
-
-### projects
-
-{bento()}
-
-<br>
-
-### activity
-
-{pic("activity", "github activity for the last 12 months", "100%")}
-
-<br>
-
-### stack
-
-{pic("stack", "stack: " + ", ".join(s for s, _ in STACK), "100%")}
+<p align="center"><sub>{pr}<br>{ct}</sub></p>
 """
     with open(os.path.join(ROOT, "README.md"), "w", encoding="utf-8") as f:
         f.write(md)
 
 
+def build(d):
+    import compose
+    for theme in THEMES:
+        save(f"profile-{theme}.svg", compose.compose(theme, d or compose.empty()))
+
+
 if __name__ == "__main__":
+    tok = os.environ.get("GITHUB_TOKEN")
     if sys.argv[1:] == ["stats"]:
-        tok = os.environ.get("GITHUB_TOKEN")
-        both("activity", activity, fetch(tok) if tok else None)
+        build(fetch(tok) if tok else None)
         sys.exit()
-    import scenes
-    both("hero", scenes.header)
-    for slug, label, _ in LINKS:
-        both(f"link-{slug}", link_pill, slug, label)
-    for p in scenes.PROJECTS:
-        both(f"repo-{p['slug']}", scenes.project_card, p)
-    both("stack", stack)
-    if not os.path.exists(os.path.join(A, "activity-dark.svg")):
-        both("activity", activity, None)
+    build(None)  # numbers are filled in by the daily github action
     readme()
     print("built")
