@@ -469,7 +469,7 @@ def grid(items, prefix):
 
 def readme():
     links = "&nbsp;\n".join(f'<a href="{url}">{pic(f"link-{slug}", label)}</a>' for slug, label, url in LINKS)
-    md = f"""{pic("header", "hey, i'm pavel ivanov. i ship ai products at pyxl.ai", "100%")}
+    md = f"""{pic("hero", "animated scene: crochet toys walk past. hey, i'm pavel ivanov. i ship ai products at pyxl.ai", "100%")}
 
 {links}
 
@@ -481,15 +481,9 @@ def readme():
 
 <br>
 
-### shipped
+### things i build
 
-{grid(PROJECTS, "project")}
-
-<br>
-
-### more repos
-
-{grid(REPOS, "repo")}
+{grid(scenes.REPOS, "repo")}
 
 <br>
 
@@ -508,6 +502,10 @@ def readme():
 ### stack
 
 {pic("stack", "stack: " + ", ".join(s for s, _ in STACK), "100%")}
+
+<br>
+
+{pic("footer", "crochet toys waving goodbye. thanks for stopping by", "100%")}
 """
     with open(os.path.join(ROOT, "README.md"), "w", encoding="utf-8") as f:
         f.write(md)
@@ -518,13 +516,13 @@ if __name__ == "__main__":
         tok = os.environ.get("GITHUB_TOKEN")
         both("activity", activity, fetch(tok) if tok else None)
         sys.exit()
-    both("header", header)
+    import scenes
+    both("hero", scenes.hero)
+    both("footer", scenes.footer)
     for slug, label, _ in LINKS:
         both(f"link-{slug}", link_pill, slug, label)
-    for p in PROJECTS:
-        both(f"project-{p['slug']}", card, p, 160)
-    for p in REPOS:
-        both(f"repo-{p['slug']}", card, p, 140)
+    for p in scenes.REPOS:
+        both(f"repo-{p['slug']}", scenes.repo_card, p)
     both("about", about)
     both("wins", wins)
     both("stack", stack)
