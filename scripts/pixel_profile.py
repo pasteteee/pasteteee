@@ -14,9 +14,9 @@ from build_profile import A, esc, icon_path
 S = "-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif"
 M = "ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace"
 T = {"light": dict(lv=["#ebedf0", "#9be9a8", "#40c463", "#30a14e", "#216e39"], fg="#1f2328", mu="#59636e",
-                   bd="#d1d9e0", bg="#ffffff", link="#0969da", snake="#e07397", snake2="#c25a78"),
+                   bd="#d1d9e0", bg="#ffffff", link="#0969da", snake="#e07397", snake2="#c25a78", glow="#9be9a8"),
      "dark": dict(lv=["#151b23", "#033a16", "#196c2e", "#2ea043", "#56d364"], fg="#f0f6fc", mu="#9198a1",
-                  bd="#3d444d", bg="#0d1117", link="#4493f8", snake="#f778ba", snake2="#c25a78")}
+                  bd="#3d444d", bg="#0d1117", link="#4493f8", snake="#f778ba", snake2="#c25a78", glow="#aff5b4")}
 F = {
     "p": [".....", "####.", "#...#", "#...#", "####.", "#....", "#...."],
     "a": [".....", ".###.", "....#", ".####", "#...#", "#..##", ".##.#"],
@@ -90,6 +90,60 @@ def backdrop(col, row, LC, ROWS, lv):
     return lv[1] if (col * 7 + row * 13) % 11 == 0 else lv[0]
 
 
+def title_name(c, x, y, D):
+    """'pavel ivanov' typed in, with a shimmer running through it and a blinking cursor."""
+    txt, size = "pavel ivanov", 30
+    cw = size * .6
+    n = len(txt)
+    lv = c["lv"]
+    g = (f'<defs><linearGradient id="nm" gradientUnits="userSpaceOnUse" x1="{x}" y1="0" x2="{x + n * cw}" y2="0" spreadMethod="repeat">'
+         f'<stop offset="0" stop-color="{lv[4]}"/><stop offset=".45" stop-color="{c["fg"]}"/><stop offset=".55" stop-color="{c["snake"]}"/>'
+         f'<stop offset="1" stop-color="{lv[4]}"/>'
+         f'<animateTransform attributeName="gradientTransform" type="translate" from="0 0" to="{n * cw:.0f} 0" dur="4s" repeatCount="indefinite"/>'
+         f'</linearGradient><clipPath id="nmc"><rect x="{x - 2}" y="{y - size}" height="{size + 10}" width="0">'
+         f'<animate attributeName="width" values="{";".join(str(round(k * cw + 2)) for k in range(n + 1))};{round(n * cw + 2)};0" '
+         f'keyTimes="{";".join(f"{.012 * k:.3f}" for k in range(n + 1))};.96;1" dur="{D}s" calcMode="discrete" repeatCount="indefinite"/>'
+         f'</rect></clipPath></defs>')
+    tx = (f'<text x="{x}" y="{y}" font-family="{M}" font-size="{size}" font-weight="700" fill="url(#nm)" clip-path="url(#nmc)" '
+          f'letter-spacing="0">{txt}</text>')
+    cur = (f'<rect x="{x}" y="{y - size + 6}" width="3" height="{size - 2}" fill="{c["snake"]}">'
+           f'<animate attributeName="x" values="{";".join(f"{x + k * cw + 2:.1f}" for k in range(n + 1))}" '
+           f'keyTimes="{";".join(f"{.012 * k:.3f}" for k in range(n + 1))}" dur="{D}s" calcMode="discrete" repeatCount="indefinite"/>'
+           f'<animate attributeName="opacity" values="1;0" dur="1s" calcMode="discrete" repeatCount="indefinite"/></rect>')
+    return g + tx + cur
+
+
+def snake_game(lvls, SC, SR):
+    """Greedy snake: from where it is, walk the shortest way to the nearest commit, eat it, repeat."""
+    food = {(cc, r) for cc in range(SC) for r in range(SR) if lvls[cc * SR + r]}
+    pos = (0, SR // 2)
+    path, when, eats = [pos], {}, []
+    from collections import deque
+    while food:
+        prev, q = {pos: None}, deque([pos])
+        hit = None
+        while q:
+            cur = q.popleft()
+            if cur in food:
+                hit = cur
+                break
+            x, y = cur
+            for nx, ny in ((x + 1, y), (x, y + 1), (x, y - 1), (x - 1, y)):
+                if 0 <= nx < SC and 0 <= ny < SR and (nx, ny) not in prev:
+                    prev[(nx, ny)] = cur
+                    q.append((nx, ny))
+        seg = []
+        while hit != pos:
+            seg.append(hit)
+            hit = prev[hit]
+        path += seg[::-1]
+        pos = path[-1]
+        food.discard(pos)
+        when[pos] = len(path) - 1
+        eats.append(len(path) - 1)
+    return path, when, eats
+
+
 def board(th, d):
     """One panel: name/photo tile, who I am + numbers + stack, and a year of commits with a snake."""
     c = T[th]
@@ -105,6 +159,7 @@ def board(th, d):
     name = name_cells((("pavel", 6, 3), ("ivanov", 16, 0)))
     rnd = random.Random(4)
     D = 12.0
+    shimmer = []
     for col in range(LC):
         for row in range(ROWS):
             x, y = X0 + col * P, Y0 + row * P
@@ -118,9 +173,15 @@ def board(th, d):
             t2 = .90 + col * .0018
             b.append(rect(x, y, a, CS, f'<animate attributeName="fill" values="{a};{bcol};{a}" keyTimes="0;{t1:.4f};{t2:.4f}" '
                                        f'dur="{D}s" calcMode="discrete" repeatCount="indefinite"/>'))
+            if (col, row) in name:
+                for tw in (.04 + col * .006 + row * .002, .945 + col * .0012):
+                    shimmer.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{CS}" height="{CS}" rx="2" fill="{c["glow"]}" opacity="0">'
+                                   f'<animate attributeName="opacity" values="0;0;1;0;0" keyTimes="0;{tw:.4f};{tw + .006:.4f};{tw + .03:.4f};1" '
+                                   f'dur="{D}s" repeatCount="indefinite"/></rect>')
     # ---- right column: who, numbers, languages, stack
     RX, RW = 396, 480
-    b.append(t(RX, 52, "pavel ivanov", 26, c["fg"], w=600))
+    b += shimmer
+    b.append(title_name(c, RX, 54, D))
     b.append(t(RX, 78, ABOUT, 14, c["mu"]))
     dash = "—"
     nums = [(f'{d["contrib"]:,}' if d else dash, "commits, last year"), (str(d["repos"]) if d else dash, "public repos"),
@@ -153,7 +214,7 @@ def board(th, d):
                  f'<g transform="translate({x + 10:.1f} {y + 10}) scale(.75)"><path d="{icon_path(slug)}" fill="{c["fg"]}"/></g>')
     # ---- a year of commits, eaten by a snake
     b.append(f'<line x1="24" y1="318" x2="{W - 24}" y2="318" stroke="{c["bd"]}"/>')
-    b.append(t(24, 342, "a snake eats my last year of commits", 12, c["mu"]))
+    b.append(t(24, 342, "snake vs. my last year of commits", 12, c["mu"]))
     lx = W - 24 - 5 * 14 - 30
     b.append(t(lx - 6, 342, "less", 12, c["mu"], anchor="end"))
     for i in range(5):
@@ -166,28 +227,54 @@ def board(th, d):
         days = [r2.choice([0, 0, 0, 1, 2, 3, 5]) for _ in range(SC * SR)]
     days = [0] * (SC * SR - len(days)) + days
     lvls = levels(days)
-    path = []
-    for col in range(SC):
-        path += [(col, r) for r in (range(SR) if col % 2 == 0 else range(SR - 1, -1, -1))]
-    DS = 30.0
-    step = DS / len(path)
-    when = {p: i * step for i, p in enumerate(path)}
+    path, when, eats = snake_game(lvls, SC, SR)
+    HOLD = 14  # steps of pause at the end, with everything eaten
+    n = len(path) + HOLD
+    step = min(.075, 36.0 / n)
+    DS = n * step
     for col in range(SC):
         for row in range(SR):
             x, y = SX + col * SP, SY + row * SP
             lvl = lvls[col * SR + row]
             if lvl:
-                tw = when[(col, row)] / DS
+                tw = when[(col, row)] * step / DS
                 b.append(rect(x, y, lv[lvl], SCS, f'<animate attributeName="fill" values="{lv[lvl]};{lv[0]};{lv[lvl]}" '
-                                                   f'keyTimes="0;{tw + .003:.4f};0.985" dur="{DS}s" calcMode="discrete" repeatCount="indefinite"/>'))
+                                                   f'keyTimes="0;{tw:.4f};0.995" dur="{DS:.2f}s" calcMode="discrete" repeatCount="indefinite"/>'))
             else:
                 b.append(rect(x, y, lv[0], SCS))
-    dpath = "M" + " L".join(f"{SX + cc * SP + SCS / 2:.1f} {SY + r * SP + SCS / 2:.1f}" for cc, r in path)
-    for k in range(7, 0, -1):
-        b.append(f'<rect x="-5" y="-5" width="10" height="10" rx="3" fill="{c["snake2"] if k > 1 else c["snake"]}" '
-                 f'opacity="{1 - (k - 1) * .11:.2f}"><animateMotion path="{dpath}" dur="{DS}s" begin="{-(k - 1) * step:.2f}s" '
-                 f'repeatCount="indefinite"/></rect>')
-    b.append(f'<circle r="7" fill="{c["snake"]}"><animateMotion path="{dpath}" dur="{DS}s" repeatCount="indefinite"/></circle>')
+    pts = [f"{SX + cc * SP + SCS / 2:.1f},{SY + r * SP + SCS / 2:.1f}" for cc, r in path]
+    pts += [pts[-1]] * HOLD
+    vals = ";".join(pts)
+    end = (len(path) - 1) * step / DS
+    # body grows by one square every few commits eaten
+    grow = [i for k, i in enumerate(eats) if k % 3 == 2][:16]
+    for k in range(len(grow), 0, -1):
+        g = grow[k - 1] * step / DS
+        op = 1 - k * .045
+        b.append(f'<rect x="-5" y="-5" width="10" height="10" rx="3" fill="{c["snake2"]}" opacity="0">'
+                 f'<animateMotion values="{vals}" calcMode="linear" dur="{DS:.2f}s" begin="{-k * step:.3f}s" repeatCount="indefinite"/>'
+                 f'<animate attributeName="opacity" values="0;{op:.2f};0" keyTimes="0;{g:.4f};{min(end + .004, .999):.4f}" '
+                 f'dur="{DS:.2f}s" calcMode="discrete" repeatCount="indefinite"/></rect>')
+    b.append(f'<circle r="7" fill="{c["snake"]}"><animateMotion values="{vals}" calcMode="linear" dur="{DS:.2f}s" repeatCount="indefinite"/></circle>')
+    # score: commits eaten so far
+    score, marks = 0, [(0, 0)]
+    for i in eats:
+        cc, r = path[i]
+        score += days[cc * SR + r]
+        marks.append((i, score))
+    sx = 24 + 222
+    for k, (i, sc) in enumerate(marks):
+        t0 = i * step / DS
+        t1 = marks[k + 1][0] * step / DS if k + 1 < len(marks) else .995
+        if t1 <= t0:
+            continue
+        vis = f'values="hidden;visible;hidden" keyTimes="0;{t0:.4f};{t1:.4f}"' if t0 > 0 else f'values="visible;hidden" keyTimes="0;{t1:.4f}"'
+        b.append(f'<text x="{sx}" y="342" font-family="{M}" font-size="12" fill="{c["fg"]}" visibility="hidden">score {sc:,}'
+                 f'<animate attributeName="visibility" {vis} dur="{DS:.2f}s" calcMode="discrete" repeatCount="indefinite"/></text>')
+    b.append(f'<text x="{SX + SC * SP / 2:.1f}" y="{SY + SR * SP / 2 + 5:.1f}" font-family="{M}" font-size="15" font-weight="600" '
+             f'fill="{c["fg"]}" text-anchor="middle" visibility="hidden">all eaten · score {score:,}'
+             f'<animate attributeName="visibility" values="hidden;visible;hidden" keyTimes="0;{end + .002:.4f};.995" dur="{DS:.2f}s" '
+             f'calcMode="discrete" repeatCount="indefinite"/></text>')
     return svg(W, H, "".join(b), c, "pavel ivanov: name in contribution squares that turns into a pixel photo; "
                                     + ABOUT + "; github numbers, stack, and a snake eating the last year of commits.")
 
