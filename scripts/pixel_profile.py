@@ -14,9 +14,9 @@ from build_profile import A, esc, icon_path
 S = "-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif"
 M = "ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace"
 T = {"light": dict(lv=["#ebedf0", "#9be9a8", "#40c463", "#30a14e", "#216e39"], fg="#1f2328", mu="#59636e",
-                   bd="#d1d9e0", bg="#ffffff", link="#0969da", snake="#e07397", snake2="#c25a78", glow="#0a4d23", shade="#d4f5da"),
+                   bd="#d1d9e0", bg="#ffffff", link="#0969da", snake="#e5609a", snake2="#b8406f", glow="#0a4d23", shade="#d4f5da"),
      "dark": dict(lv=["#151b23", "#033a16", "#196c2e", "#2ea043", "#56d364"], fg="#f0f6fc", mu="#9198a1",
-                  bd="#3d444d", bg="#0d1117", link="#4493f8", snake="#f778ba", snake2="#c25a78", glow="#aff5b4", shade="#0f3d1f")}
+                  bd="#3d444d", bg="#0d1117", link="#4493f8", snake="#f778ba", snake2="#c4407e", glow="#aff5b4", shade="#0f3d1f")}
 F = {  # 5x9 capitals for the pixel name
     "P": ["####.", "#...#", "#...#", "#...#", "####.", "#....", "#....", "#....", "#...."],
     "A": [".###.", "#...#", "#...#", "#...#", "#####", "#...#", "#...#", "#...#", "#...#"],
@@ -118,33 +118,26 @@ def title_name(c, x, y, D):
 
 
 def snake_game(lvls, SC, SR):
-    """Greedy snake: from where it is, walk the shortest way to the nearest commit, eat it, repeat."""
+    """Snake: from where it is, head for the nearest commit in an L-shaped run
+    (rows first, then columns, so it moves like a real snake), eat it, repeat."""
     food = {(cc, r) for cc in range(SC) for r in range(SR) if lvls[cc * SR + r]}
     pos = (0, SR // 2)
     path, when, eats = [pos], {}, []
-    from collections import deque
     while food:
-        prev, q = {pos: None}, deque([pos])
-        hit = None
-        while q:
-            cur = q.popleft()
-            if cur in food:
-                hit = cur
-                break
-            x, y = cur
-            for nx, ny in ((x + 1, y), (x, y + 1), (x, y - 1), (x - 1, y)):
-                if 0 <= nx < SC and 0 <= ny < SR and (nx, ny) not in prev:
-                    prev[(nx, ny)] = cur
-                    q.append((nx, ny))
-        seg = []
-        while hit != pos:
-            seg.append(hit)
-            hit = prev[hit]
-        path += seg[::-1]
+        x0, y0 = pos
+        tx, ty = min(food, key=lambda p: (abs(p[0] - x0) + abs(p[1] - y0), p[0], p[1]))
+        sx = 1 if tx > x0 else -1
+        for x in range(x0 + sx, tx + sx, sx) if tx != x0 else ():
+            path.append((x, y0))
+        sy = 1 if ty > y0 else -1
+        for y in range(y0 + sy, ty + sy, sy) if ty != y0 else ():
+            path.append((tx, y))
         pos = path[-1]
-        food.discard(pos)
-        when[pos] = len(path) - 1
-        eats.append(len(path) - 1)
+        for p in path[len(path) - (abs(tx - x0) + abs(ty - y0)):]:
+            if p in food:
+                food.discard(p)
+                when[p] = path.index(p, len(path) - (abs(tx - x0) + abs(ty - y0)))
+                eats.append(when[p])
     return path, when, eats
 
 
@@ -265,15 +258,37 @@ def board(th, d):
     vals = ";".join(pts)
     end = (len(path) - 1) * step / DS
     # body grows by one square every few commits eaten
-    grow = [i for k, i in enumerate(eats) if k % 3 == 2][:16]
-    for k in range(len(grow), 0, -1):
+    # body: starts 3 squares long, grows by one every 3 commits eaten, up to 22
+    grow = [0, 0, 0] + [i for k, i in enumerate(eats) if k % 3 == 2][:19]
+    NB = len(grow)
+    seg_end = min(end + .004, .999)
+    for k in range(NB, 0, -1):
         g = grow[k - 1] * step / DS
-        op = 1 - k * .045
-        b.append(f'<rect x="-5" y="-5" width="10" height="10" rx="3" fill="{c["snake2"]}" opacity="0">'
-                 f'<animateMotion values="{vals}" calcMode="linear" dur="{DS:.2f}s" begin="{-k * step:.3f}s" repeatCount="indefinite"/>'
-                 f'<animate attributeName="opacity" values="0;{op:.2f};0" keyTimes="0;{g:.4f};{min(end + .004, .999):.4f}" '
+        taper = max(.55, 1 - max(0, k - (NB - 6)) * .08) if k > NB - 6 else 1
+        sz = 14 * taper
+        col = c["snake"] if k % 2 else c["snake2"]
+        b.append(f'<rect x="{-sz / 2:.1f}" y="{-sz / 2:.1f}" width="{sz:.1f}" height="{sz:.1f}" rx="{sz / 2.6:.1f}" fill="{col}" opacity="0">'
+                 f'<animateTransform attributeName="transform" type="translate" values="{";".join([pts[0]] * k + pts[:len(pts) - k])}" '
+                 f'calcMode="linear" dur="{DS:.2f}s" repeatCount="indefinite"/>'
+                 f'<animate attributeName="opacity" values="0;1;0" keyTimes="0;{g:.4f};{seg_end:.4f}" '
                  f'dur="{DS:.2f}s" calcMode="discrete" repeatCount="indefinite"/></rect>')
-    b.append(f'<circle r="7" fill="{c["snake"]}"><animateMotion values="{vals}" calcMode="linear" dur="{DS:.2f}s" repeatCount="indefinite"/></circle>')
+    # head: drawn facing right, turned along the path; eyes and a flicking tongue
+    eye = "#ffffff"
+    ang, last = [], 0
+    raw = path + [path[-1]] * HOLD
+    for i in range(len(raw)):
+        if i + 1 < len(raw) and raw[i + 1] != raw[i]:
+            dx, dy = raw[i + 1][0] - raw[i][0], raw[i + 1][1] - raw[i][1]
+            last = {(1, 0): 0, (-1, 0): 180, (0, 1): 90, (0, -1): 270}[(dx, dy)]
+        ang.append(str(last))
+    b.append(f'<g><animateTransform attributeName="transform" type="translate" values="{vals}" calcMode="linear" dur="{DS:.2f}s" repeatCount="indefinite"/>'
+             f'<g><animateTransform attributeName="transform" type="rotate" values="{";".join(ang)}" calcMode="discrete" dur="{DS:.2f}s" repeatCount="indefinite"/>'
+             f'<path d="M9 0 h5 M14 0 l3 -2.5 M14 0 l3 2.5" stroke="#e5534b" stroke-width="1.6" stroke-linecap="round" fill="none" opacity="0">'
+             f'<animate attributeName="opacity" values="0;1;0;0" keyTimes="0;.3;.5;1" dur=".9s" calcMode="discrete" repeatCount="indefinite"/></path>'
+             f'<rect x="-9" y="-8" width="19" height="16" rx="7" fill="{c["snake"]}"/>'
+             f'<circle cx="3.5" cy="-4" r="3" fill="{eye}"/><circle cx="3.5" cy="4" r="3" fill="{eye}"/>'
+             f'<circle cx="4.6" cy="-4" r="1.5" fill="#0d1117"/><circle cx="4.6" cy="4" r="1.5" fill="#0d1117"/>'
+             f'</g></g>')
     # score: commits eaten so far
     score, marks = 0, [(0, 0)]
     for i in eats:
