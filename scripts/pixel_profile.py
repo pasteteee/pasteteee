@@ -75,6 +75,21 @@ def name_cells(spec):
     return out
 
 
+def backdrop(col, row, LC, ROWS, lv):
+    """Behind the photo: a halo of contribution levels around the head, dithered at the edges."""
+    cx, cy = LC / 2 - .5, 10.5
+    r = ((col - cx) ** 2 + ((row - cy) * 1.1) ** 2) ** .5
+    dith = .6 if (col + row) % 2 else 0
+    k = r + dith
+    if k < 9.5:
+        return lv[3]
+    if k < 12.5:
+        return lv[2]
+    if k < 16:
+        return lv[1]
+    return lv[1] if (col * 7 + row * 13) % 11 == 0 else lv[0]
+
+
 def board(th, d):
     """One panel: name/photo tile, who I am + numbers + stack, and a year of commits with a snake."""
     c = T[th]
@@ -95,7 +110,7 @@ def board(th, d):
             x, y = X0 + col * P, Y0 + row * P
             a = lv[4] if (col, row) in name else (lv[1] if rnd.random() < .06 else lv[0])
             pcol = photo[row][col - pc0] if 0 <= col - pc0 < PN and row < PN else None
-            bcol = pcol or lv[0]
+            bcol = pcol or backdrop(col, row, LC, ROWS, lv)
             if bcol == a:
                 b.append(rect(x, y, a, CS))
                 continue
