@@ -1,83 +1,46 @@
-<div align="center">
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/header-dark.svg"><img alt="hey, i&#x27;m pavel ivanov. i ship ai products at pyxl.ai" src="assets/header-light.svg" width="100%"></picture>
 
-<img src="assets/header.svg" width="100%" alt="Pavel Ivanov. Full-stack AI developer at Pyxl.ai. I take web products from an idea to production."/>
+<a href="https://t.me/pasteteee"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-telegram-dark.svg"><img alt="@pasteteee" src="assets/link-telegram-light.svg"></picture></a>&nbsp;
+<a href="mailto:pavel.meiruz@gmail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-gmail-dark.svg"><img alt="email me" src="assets/link-gmail-light.svg"></picture></a>&nbsp;
+<a href="https://discord.gg/pasteteeee"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-discord-dark.svg"><img alt="discord" src="assets/link-discord-light.svg"></picture></a>&nbsp;
+<a href="https://instagram.com/pavel.meiruz"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-instagram-dark.svg"><img alt="instagram" src="assets/link-instagram-light.svg"></picture></a>
 
-<a href="https://t.me/pasteteee"><img src="https://img.shields.io/badge/Telegram-@pasteteee-26A5E4?style=flat-square&logo=telegram&logoColor=white&labelColor=151b23" alt="Telegram"/></a>
-<a href="mailto:pavel.meiruz@gmail.com"><img src="https://img.shields.io/badge/Email-pavel.meiruz@gmail.com-EA4335?style=flat-square&logo=gmail&logoColor=white&labelColor=151b23" alt="Email"/></a>
-<a href="https://discord.gg/pasteteeee"><img src="https://img.shields.io/badge/Discord-pasteteeee-5865F2?style=flat-square&logo=discord&logoColor=white&labelColor=151b23" alt="Discord"/></a>
-<a href="https://instagram.com/pavel.meiruz"><img src="https://img.shields.io/badge/Instagram-pavel.meiruz-E4405F?style=flat-square&logo=instagram&logoColor=white&labelColor=151b23" alt="Instagram"/></a>
-<img src="https://komarev.com/ghpvc/?username=pasteteee&label=Profile%20views&color=7c9cff&style=flat-square" alt="Profile views"/>
+<br>
 
-</div>
+### about
 
-<img src="assets/title-about.svg" width="100%" alt="About"/>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/about-dark.svg"><img alt="what i do: take web products from idea to production with next.js, supabase, stripe, llms, rag, mcp and three.js. how i work: mvp first, decisions from data, growing into project management. bsuir software engineering, class of 2028." src="assets/about-light.svg" width="100%"></picture>
 
-<table>
-<tr>
-<td width="50%" valign="top">
+<br>
 
-**🛠 What I do**
+### shipped
 
-- Build web products at **[Pyxl.ai](https://pyxl.ai)** (since Dec 2025), from the first idea to production
-- Next.js, React and TypeScript on the front, Supabase, PostgreSQL and Stripe on the back
-- AI features: LLM integrations, RAG and my own MCP servers
-- Interactive 3D with Three.js / React Three Fiber
+<a href="https://loresquare.com"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/project-loresquare-dark.svg"><img alt="loresquare: manga lore hub: canon search, evidence and theories rated by fans." src="assets/project-loresquare-light.svg" width="49%"></picture></a>&nbsp;<a href="https://amigurumi.ai"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/project-amigurumi-dark.svg"><img alt="amigurumi.ai: crochet toy patterns with interactive 3d models from my own python engine." src="assets/project-amigurumi-light.svg" width="49%"></picture></a>
 
-</td>
-<td width="50%" valign="top">
+<a href="https://crocheting.ai"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/project-crocheting-dark.svg"><img alt="crocheting.ai: patterns and lessons on a typescript stitch engine that counts every loop." src="assets/project-crocheting-light.svg" width="49%"></picture></a>&nbsp;<a href="https://coffee-site-gamma-ecru.vercel.app"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/project-kvarta-dark.svg"><img alt="kvarta: landing page for a minsk coffee roastery, fast on every phone." src="assets/project-kvarta-light.svg" width="49%"></picture></a>
 
-**🧭 How I work**
+<br>
 
-- Split work into tasks, start with an MVP, watch the deadlines
-- Pick the next task based on data from Search Console, Yandex Webmaster and PostHog
-- Moving toward **project management**: I like owning the whole result
-- 🎓 Software Engineering at **BSUIR**, Minsk · class of 2028
+### more repos
 
-</td>
-</tr>
-</table>
+<a href="https://github.com/pasteteee/nexora"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/repo-nexora-dark.svg"><img alt="nexora: a knowledge canvas with a context-aware ai helper." src="assets/repo-nexora-light.svg" width="49%"></picture></a>&nbsp;<a href="https://github.com/pasteteee/nika"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/repo-nika-dark.svg"><img alt="nika: an intelligent assistant written in c++." src="assets/repo-nika-light.svg" width="49%"></picture></a>
 
-<img src="assets/title-projects.svg" width="100%" alt="Featured projects"/>
+<a href="https://github.com/pasteteee/amikit"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/repo-amikit-dark.svg"><img alt="amikit: turns a json spec into a 3d crochet toy and its pattern." src="assets/repo-amikit-light.svg" width="49%"></picture></a>&nbsp;<a href="https://github.com/pasteteee/theorydesk-project"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/repo-theorydeck-dark.svg"><img alt="theorydeck: a place to break theories down into arguments." src="assets/repo-theorydeck-light.svg" width="49%"></picture></a>
 
-<div align="center">
+<br>
 
-<a href="https://loresquare.com"><img src="assets/project-loresquare.svg" width="49%" alt="LoreSquare: Manga lore platform: canon search, evidence, theory ratings."/></a>
-<a href="https://amigurumi.ai"><img src="assets/project-amigurumi.svg" width="49%" alt="amigurumi.ai: Crochet toy patterns with interactive 3D models."/></a>
-<a href="https://crocheting.ai"><img src="assets/project-crocheting.svg" width="49%" alt="crocheting.ai: Patterns and lessons on a TypeScript stitch engine."/></a>
-<a href="https://coffee-site-gamma-ecru.vercel.app"><img src="assets/project-kvarta.svg" width="49%" alt="Kvarta: Coffee roastery landing. Lighthouse 97+ on mobile."/></a>
+### wins
 
-</div>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/wins-dark.svg"><img alt="3 products in production; icpc 53rd place; informatics olympiad 3rd-degree diploma; lighthouse 97+ on mobile" src="assets/wins-light.svg" width="100%"></picture>
 
-<details>
-<summary><b>More repositories</b></summary>
-<br/>
+<br>
 
-| Project | What it is | Stack |
-|:--|:--|:--|
-| [Nexora](https://github.com/pasteteee/nexora) | Knowledge canvas with an AI assistant, built in Scrum sprints | Next.js, TypeScript, Supabase |
-| [NIKA](https://github.com/pasteteee/nika) | Intelligent assistant, together with OSTIS | C++ |
-| [amikit](https://github.com/pasteteee/amikit) | Builds a 3D crochet toy and its pattern from a JSON spec | Python |
-| [TheoryDeck](https://github.com/pasteteee/theorydesk-project) | Platform for analysing theories and arguments | TypeScript, React |
-| [Bitrix24 test task](https://github.com/pasteteee/test-bitrix24-proj) | Bitrix24 API integration | Vue.js |
-| [All repositories →](https://github.com/pasteteee?tab=repositories) | | |
+### activity
 
-</details>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/activity-dark.svg"><img alt="github activity for the last 12 months" src="assets/activity-light.svg" width="100%"></picture>
 
-<img src="assets/title-stack.svg" width="100%" alt="Tech stack"/>
+<br>
 
-<img src="assets/stack.svg" width="100%" alt="Tech stack: Next.js, React, TypeScript, JavaScript, Tailwind, Vue, Node.js, Supabase, PostgreSQL, MySQL, Stripe, Vercel, Claude, MCP, Cursor, Three.js, Python, C++, Jira, Figma, PostHog, Search Console, Git, C#"/>
+### stack
 
-<img src="assets/title-achievements.svg" width="100%" alt="Achievements"/>
-
-| Achievement | Details |
-|:--|:--|
-| 🚀 **3 products in production** | LoreSquare, amigurumi.ai and crocheting.ai, from idea to release |
-| 🏆 **ICPC** | 53rd place, team of three |
-| 🥉 **Informatics olympiad** | 3rd-degree diploma at the regional stage, reached the national stage |
-| ⚡ **Lighthouse 97+** | on mobile for the Kvarta landing page |
-
-<img src="assets/title-activity.svg" width="100%" alt="GitHub activity"/>
-
-<a href="https://github.com/pasteteee?tab=repositories"><img src="assets/stats.svg" width="100%" alt="GitHub activity, refreshed daily"/></a>
-
-<p align="center"><sub>Updated daily by a GitHub Action · Off-duty: guitar 🎸 and philosophy 📖</sub></p>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/stack-dark.svg"><img alt="stack: next.js, react, typescript, javascript, tailwind, vue, node.js, supabase, postgres, mysql, stripe, vercel, three.js, python, c++, c#, claude, mcp, cursor, git, figma, jira, posthog, console" src="assets/stack-light.svg" width="100%"></picture>
