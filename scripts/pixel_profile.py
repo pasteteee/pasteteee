@@ -14,20 +14,23 @@ from build_profile import A, esc, icon_path
 S = "-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif"
 M = "ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace"
 T = {"light": dict(lv=["#ebedf0", "#9be9a8", "#40c463", "#30a14e", "#216e39"], fg="#1f2328", mu="#59636e",
-                   bd="#d1d9e0", bg="#ffffff", link="#0969da", snake="#e07397", snake2="#c25a78", glow="#9be9a8"),
+                   bd="#d1d9e0", bg="#ffffff", link="#0969da", snake="#e07397", snake2="#c25a78", glow="#0a4d23", shade="#d4f5da"),
      "dark": dict(lv=["#151b23", "#033a16", "#196c2e", "#2ea043", "#56d364"], fg="#f0f6fc", mu="#9198a1",
-                  bd="#3d444d", bg="#0d1117", link="#4493f8", snake="#f778ba", snake2="#c25a78", glow="#aff5b4")}
-F = {
-    "p": [".....", "####.", "#...#", "#...#", "####.", "#....", "#...."],
-    "a": [".....", ".###.", "....#", ".####", "#...#", "#..##", ".##.#"],
-    "v": [".....", "#...#", "#...#", "#...#", ".#.#.", ".#.#.", "..#.."],
-    "e": [".....", ".###.", "#...#", "#####", "#....", "#...#", ".###."],
-    "l": [".##..", "..#..", "..#..", "..#..", "..#..", "..#..", ".###."],
-    "i": ["..#..", ".....", ".##..", "..#..", "..#..", "..#..", ".###."],
-    "n": [".....", "####.", "#...#", "#...#", "#...#", "#...#", "#...#"],
-    "o": [".....", ".###.", "#...#", "#...#", "#...#", "#...#", ".###."],
+                  bd="#3d444d", bg="#0d1117", link="#4493f8", snake="#f778ba", snake2="#c25a78", glow="#aff5b4", shade="#0f3d1f")}
+F = {  # 5x9 capitals for the pixel name
+    "P": ["####.", "#...#", "#...#", "#...#", "####.", "#....", "#....", "#....", "#...."],
+    "A": [".###.", "#...#", "#...#", "#...#", "#####", "#...#", "#...#", "#...#", "#...#"],
+    "V": ["#...#", "#...#", "#...#", "#...#", "#...#", ".#.#.", ".#.#.", ".#.#.", "..#.."],
+    "E": ["#####", "#....", "#....", "#....", "####.", "#....", "#....", "#....", "#####"],
+    "L": ["#....", "#....", "#....", "#....", "#....", "#....", "#....", "#....", "#####"],
+    "I": ["#####", "..#..", "..#..", "..#..", "..#..", "..#..", "..#..", "..#..", "#####"],
+    "N": ["#...#", "##..#", "##..#", "#.#.#", "#.#.#", "#.#.#", "#..##", "#..##", "#...#"],
+    "O": [".###.", "#...#", "#...#", "#...#", "#...#", "#...#", "#...#", "#...#", ".###."],
 }
 ABOUT = "i build ai web apps, 3d tools and things that make music"
+BIO = ["I write code that makes things: crochet toys out of JSON,",
+       "YouTube videos out of nine AI agents, and electronic tracks",
+       "with visuals that move to the beat. Web, 3D and sound."]
 
 
 def t(x, y, s, size=14, fill="#000", fam=S, w=400, anchor="start"):
@@ -65,13 +68,15 @@ def legend(c, W, y):
 
 # ======================================================================= board
 def name_cells(spec):
-    out = set()
+    """cell -> (letter number, row inside the letter)"""
+    out, n = {}, 0
     for word, r0, c0 in spec:
         for k, ch in enumerate(word):
             for ry, row in enumerate(F[ch]):
                 for rx, px in enumerate(row):
                     if px == "#":
-                        out.add((c0 + k * 6 + rx, r0 + ry))
+                        out[(c0 + k * 6 + rx, r0 + ry)] = (n, ry)
+            n += 1
     return out
 
 
@@ -92,7 +97,7 @@ def backdrop(col, row, LC, ROWS, lv):
 
 def title_name(c, x, y, D):
     """'pavel ivanov' typed in, with a shimmer running through it and a blinking cursor."""
-    txt, size = "pavel ivanov", 30
+    txt, size = "Pavel Ivanov", 30
     cw = size * .6
     n = len(txt)
     lv = c["lv"]
@@ -156,39 +161,52 @@ def board(th, d):
     photo = json.load(open(os.path.join(A, "photo.json")))
     PN = len(photo)
     pc0 = (LC - PN) // 2
-    name = name_cells((("pavel", 6, 3), ("ivanov", 16, 0)))
+    name = name_cells((("PAVEL", 3, 3), ("IVANOV", 15, 0)))
+    shade = {(x + 1, y + 1) for x, y in name} - set(name)
     rnd = random.Random(4)
     D = 12.0
     shimmer = []
     for col in range(LC):
         for row in range(ROWS):
             x, y = X0 + col * P, Y0 + row * P
-            a = lv[4] if (col, row) in name else (lv[1] if rnd.random() < .06 else lv[0])
+            spark = lv[1] if rnd.random() < .05 else lv[0]
             pcol = photo[row][col - pc0] if 0 <= col - pc0 < PN and row < PN else None
             bcol = pcol or backdrop(col, row, LC, ROWS, lv)
-            if bcol == a:
-                b.append(rect(x, y, a, CS))
-                continue
             t1 = .40 + col * .004 + row * .001
             t2 = .90 + col * .0018
-            b.append(rect(x, y, a, CS, f'<animate attributeName="fill" values="{a};{bcol};{a}" keyTimes="0;{t1:.4f};{t2:.4f}" '
-                                       f'dur="{D}s" calcMode="discrete" repeatCount="indefinite"/>'))
-            if (col, row) in name:
-                for tw in (.04 + col * .006 + row * .002, .945 + col * .0012):
-                    shimmer.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{CS}" height="{CS}" rx="2" fill="{c["glow"]}" opacity="0">'
-                                   f'<animate attributeName="opacity" values="0;0;1;0;0" keyTimes="0;{tw:.4f};{tw + .006:.4f};{tw + .03:.4f};1" '
+            if (col, row) in name or (col, row) in shade:
+                if (col, row) in name:
+                    k, ry = name[(col, row)]
+                    face = c["glow"] if ry <= 1 else (lv[4] if ry <= 5 else lv[3])
+                else:
+                    k = max(name[(cx, cy)][0] for cx, cy in ((col - 1, row - 1),) if (cx, cy) in name) if (col - 1, row - 1) in name else 0
+                    face = c["shade"]
+                tl = .01 + k * .016
+                b.append(rect(x, y, lv[0], CS, f'<animate attributeName="fill" values="{lv[0]};{face};{bcol};{lv[0]}" '
+                                               f'keyTimes="0;{tl:.4f};{t1:.4f};{t2:.4f}" dur="{D}s" calcMode="discrete" repeatCount="indefinite"/>'))
+                if (col, row) in name:
+                    tw = .2 + col * .005 + row * .002
+                    shimmer.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{CS}" height="{CS}" rx="2" fill="{c["fg"]}" opacity="0">'
+                                   f'<animate attributeName="opacity" values="0;0;.9;0;0" keyTimes="0;{tw:.4f};{tw + .006:.4f};{tw + .03:.4f};1" '
                                    f'dur="{D}s" repeatCount="indefinite"/></rect>')
+                continue
+            if bcol == spark:
+                b.append(rect(x, y, spark, CS))
+                continue
+            b.append(rect(x, y, spark, CS, f'<animate attributeName="fill" values="{spark};{bcol};{spark}" keyTimes="0;{t1:.4f};{t2:.4f}" '
+                                           f'dur="{D}s" calcMode="discrete" repeatCount="indefinite"/>'))
     # ---- right column: who, numbers, languages, stack
     RX, RW = 396, 480
     b += shimmer
     b.append(title_name(c, RX, 54, D))
-    b.append(t(RX, 78, ABOUT, 14, c["mu"]))
+    for i, ln in enumerate(BIO):
+        b.append(t(RX, 82 + i * 19, esc(ln), 13.5, c["mu"]))
     dash = "—"
     nums = [(f'{d["contrib"]:,}' if d else dash, "commits, last year"), (str(d["repos"]) if d else dash, "public repos"),
             (f'{d["best"]}d' if d else dash, "longest streak"), (str(d["prs"]) if d else dash, "pull requests")]
     for i, (v, lab) in enumerate(nums):
         x = RX + i * 122
-        b.append(t(x, 128, v, 22, c["fg"], w=600) + t(x, 148, lab, 12, c["mu"]))
+        b.append(t(x, 160, v, 22, c["fg"], w=600) + t(x, 178, lab, 12, c["mu"]))
     langs = d["langs"] if d else []
     total = sum(s for _, (s, _) in langs) or 1
     cells, CN = [], 32
@@ -196,22 +214,22 @@ def board(th, d):
         cells += [col] * round(CN * s / total)
     cells = (cells + [lv[0]] * CN)[:CN]
     for i, col in enumerate(cells):
-        b.append(rect(RX + i * 15, 168, col, 11.6))
+        b.append(rect(RX + i * 15, 192, col, 11.6))
     x = RX
     for n, (s, col) in langs[:5]:
         lab = f"{n.lower()} {100 * s / total:.0f}%"
-        b.append(rect(x, 189, col, 8) + t(x + 12, 197, esc(lab), 11, c["mu"], M))
+        b.append(rect(x, 211, col, 8) + t(x + 12, 219, esc(lab), 11, c["mu"], M))
         x += 24 + len(lab) * 6.7
     if not langs:
-        b.append(t(RX, 197, "languages fill in after the first daily refresh", 11, c["mu"], M))
-    IS = 38
+        b.append(t(RX, 219, "languages fill in after the first daily refresh", 11, c["mu"], M))
+    IS = 34
     gap = (RW - 8 * IS) / 7
     for i, (label, slug) in enumerate(STACK):
         x = RX + (i % 8) * (IS + gap)
-        y = 214 + (i // 8) * (IS + 4)
+        y = 232 + (i // 8) * (IS + 4)
         b.append(f'<rect x="{x:.1f}" y="{y}" width="{IS}" height="{IS}" rx="7" fill="{lv[0]}">'
                  f'<animate attributeName="fill" values="{lv[0]};{lv[2]};{lv[0]}" dur="1.2s" begin="{.3 + i * .12:.2f}s"/></rect>'
-                 f'<g transform="translate({x + 10:.1f} {y + 10}) scale(.75)"><path d="{icon_path(slug)}" fill="{c["fg"]}"/></g>')
+                 f'<g transform="translate({x + 9:.1f} {y + 9}) scale(.667)"><path d="{icon_path(slug)}" fill="{c["fg"]}"/></g>')
     # ---- a year of commits, eaten by a snake
     b.append(f'<line x1="24" y1="318" x2="{W - 24}" y2="318" stroke="{c["bd"]}"/>')
     b.append(t(24, 342, "snake vs. my last year of commits", 12, c["mu"]))
