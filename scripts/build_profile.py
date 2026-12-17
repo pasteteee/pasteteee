@@ -468,28 +468,40 @@ def grid(items, prefix):
 
 
 def readme():
-    import compose
-    pr = " · ".join(f'<a href="{x["url"]}">{x["name"]}</a>' for x in compose.PROJECTS)
-    ct = " · ".join(f'<a href="{url}">{kind}</a>' for kind, _, url in compose.CONTACTS)
-    md = f"""{pic("profile", "pavel ivanov. " + " ".join(compose.ABOUT), "100%")}
+    import pixel_profile as pp
+    ct = " · ".join(f'<a href="{url}">{kind}</a>' for kind, url in
+                    (("telegram", "https://t.me/pasteteee"), ("email", "mailto:pavel.meiruz@gmail.com"),
+                     ("discord", "https://discord.gg/pasteteeee"), ("instagram", "https://instagram.com/pavel.meiruz")))
+    rows = []
+    for i in range(0, len(pp.REPOS), 2):
+        rows.append("&nbsp;".join(f'<a href="{r["url"]}">{pic("repo-" + r["slug"], r["name"] + ": " + r["desc"], "49%")}</a>'
+                                  for r in pp.REPOS[i:i + 2]))
+    md = f"""{pic("hero", "pavel ivanov: name in contribution squares that turns into a pixel photo, next to a snake eating a year of commits. " + pp.ABOUT, "100%")}
 
-<p align="center"><sub>{pr}<br>{ct}</sub></p>
+<p align="center">{ct}</p>
+
+### projects
+
+{chr(10).join(rows)}
+
+### stack
+
+{pic("stack", "stack: " + ", ".join(s for s, _ in pp.STACK), "100%")}
+
+### numbers
+
+{pic("stats", "github numbers, refreshed daily", "100%")}
 """
     with open(os.path.join(ROOT, "README.md"), "w", encoding="utf-8") as f:
         f.write(md)
 
 
-def build(d):
-    import compose
-    for theme in THEMES:
-        save(f"profile-{theme}.svg", compose.compose(theme, d or compose.empty()))
-
-
 if __name__ == "__main__":
+    import pixel_profile as pp
     tok = os.environ.get("GITHUB_TOKEN")
     if sys.argv[1:] == ["stats"]:
-        build(fetch(tok) if tok else None)
+        pp.build_live(fetch(tok) if tok else None)
         sys.exit()
-    build(None)  # numbers are filled in by the daily github action
+    pp.build(None)  # real numbers are filled in by the daily github action
     readme()
     print("built")
